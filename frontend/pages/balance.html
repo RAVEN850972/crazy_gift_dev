@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CrazyGift - Пополнение баланса</title>
+    
+    <!-- Telegram WebApp -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/styles/base/variables.css">
+    <link rel="stylesheet" href="/styles/utilities/utilities.css">
+    <link rel="stylesheet" href="/styles/components/components.css">
+    
+    <!-- Telegram WebApp compatibility -->
+    <script src="/js/core/telegram-webapp-init.js"></script>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Header Component -->
+    <div id="header-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" style="margin-top: var(--header-height); padding-bottom: calc(var(--nav-height) + 20px);">
+        <!-- Page Header -->
+        <section class="page-header text-center mb-6">
+            <h1 class="text-2xl font-bold text-yellow">Пополнение баланса</h1>
+            <p class="text-secondary">Выберите способ пополнения</p>
+        </section>
+
+        <!-- Payment Method Selection -->
+        <section class="payment-methods-section mb-6 px-5">
+            <h3 class="text-lg font-semibold mb-4">Способ оплаты</h3>
+            
+            <div class="payment-methods-grid grid-2 gap-4">
+                <button class="payment-method-btn active" data-method="stars" onclick="BalancePage.selectPaymentMethod('stars', this)">
+                    <div class="payment-method-content">
+                        <img src="/assets/frames/stars_payment.png" alt="Telegram Stars" class="payment-method-image">
+                        <div class="payment-method-info">
+                            <h4 class="font-semibold">Telegram Stars</h4>
+                            <p class="text-sm text-secondary">Быстро и безопасно</p>
+                        </div>
+                    </div>
+                </button>
+                
+                <button class="payment-method-btn" data-method="ton" onclick="BalancePage.selectPaymentMethod('ton', this)">
+                    <div class="payment-method-content">
+                        <img src="/assets/frames/ton_payment.png" alt="TON Wallet" class="payment-method-image">
+                        <div class="payment-method-info">
+                            <h4 class="font-semibold">TON Wallet</h4>
+                            <p class="text-sm text-secondary">Криптовалюта TON</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Amount Input Section -->
+        <section class="amount-input-section mb-6 px-5">
+            <div class="amount-input-wrapper">
+                <label class="amount-label text-sm font-medium text-secondary mb-2 block">
+                    Введите сумму
+                </label>
+                <div class="amount-input-container relative">
+                    <input 
+                        type="number" 
+                        id="amountInput" 
+                        class="form-input w-full pr-20 text-center text-2xl font-bold"
+                        placeholder="0" 
+                        min="1" 
+                        max="100000"
+                        oninput="BalancePage.updateDepositButton()"
+                    >
+                    <div class="amount-currency absolute right-4 top-1/2 transform -translate-y-1/2 flex items-center gap-2" id="currencySymbol">
+                        <img src="/assets/icons/star_icon.png" alt="Stars" class="w-5 h-5">
+                        <span class="font-semibold text-yellow">⭐</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn--primary btn--full btn--lg mt-4 opacity-50" id="depositBtn" onclick="BalancePage.processDeposit()" disabled>
+                <span id="deposit-btn-text">Пополнить</span>
+                <div class="loading hidden ml-2" id="deposit-btn-loading"></div>
+            </button>
+        </section>
+
+        <!-- Quick Top-up Section -->
+        <section class="quick-topup-section px-5">
+            <h3 class="text-lg font-semibold mb-4">Быстрое пополнение</h3>
+            
+            <div class="quick-buttons-grid grid-2 gap-3">
+                <!-- Stars Quick Buttons -->
+                <div class="quick-buttons-stars" id="starsButtons">
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(100, 'stars')">
+                        <img src="/assets/frames/stars_100.png" alt="100 Stars" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">100</div>
+                            <div class="quick-btn-currency">⭐</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(500, 'stars')">
+                        <img src="/assets/frames/stars_500.png" alt="500 Stars" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">500</div>
+                            <div class="quick-btn-currency">⭐</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(1500, 'stars')">
+                        <img src="/assets/frames/stars_1500.png" alt="1500 Stars" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">1500</div>
+                            <div class="quick-btn-currency">⭐</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(4500, 'stars')">
+                        <img src="/assets/frames/stars_4500.png" alt="4500 Stars" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">4500</div>
+                            <div class="quick-btn-currency">⭐</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- TON Quick Buttons -->
+                <div class="quick-buttons-ton hidden" id="tonButtons">
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(10, 'ton')">
+                        <img src="/assets/frames/ton_10.png" alt="10 TON" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">10</div>
+                            <div class="quick-btn-currency">TON</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(25, 'ton')">
+                        <img src="/assets/frames/ton_25.png" alt="25 TON" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">25</div>
+                            <div class="quick-btn-currency">TON</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(50, 'ton')">
+                        <img src="/assets/frames/ton_10.png" alt="50 TON" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">50</div>
+                            <div class="quick-btn-currency">TON</div>
+                        </div>
+                    </button>
+                    
+                    <button class="quick-btn" onclick="BalancePage.quickTopup(100, 'ton')">
+                        <img src="/assets/frames/ton_25.png" alt="100 TON" class="quick-btn-image">
+                        <div class="quick-btn-info">
+                            <div class="quick-btn-amount">100</div>
+                            <div class="quick-btn-currency">TON</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/core/eventBus.js"></script>
+    <script src="/js/core/state.js"></script>
+    <script src="/js/core/api.js"></script>
+    <script src="/js/core/componentLoader.js"></script>
+    <script src="/js/services/gameService.js"></script>
+    <script src="/js/services/paymentService.js"></script>
+    <script src="/js/app.js"></script>
+
+    <!-- Page Script -->
+    <script>
+        class BalancePageController {
+            constructor() {
+                this.currentPaymentMethod = 'stars';
+                this.isProcessing = false;
+                this.exchangeRates = {
+                    starsToTon: 0.01,
+                    tonToStars: 100
+                };
+                this.init();
+            }
+
+            async init() {
+                console.log('💰 Инициализация страницы пополнения');
+
+                try {
+                    // Ждем готовности приложения
+                    if (!window.CrazyGift?.isReady()) {
+                        await new Promise(resolve => {
+                            EventBus.once('app:ready', resolve);
+                        });
+                    }
+
+                    // Загружаем компоненты
+                    await this.loadComponents();
+                    
+                    // Настраиваем события
+                    this.setupEventListeners();
+                    
+                    // Обновляем UI
+                    this.updateCurrencyDisplay();
+                    this.updateQuickButtons();
+
+                } catch (error) {
+                    console.error('Ошибка инициализации страницы пополнения:', error);
+                    this.showError('Ошибка загрузки страницы');
+                }
+            }
+
+            async loadComponents() {
+                // Header с кнопкой назад
+                await ComponentLoader.render('header', '#header-container', {
+                    logo_src: '/assets/icons/triangle_icon.png',
+                    balance: State.getBalance(),
+                    show_title: false
+                });
+            }
+
+            setupEventListeners() {
+                EventBus.on('component:action:navigate_back', () => {
+                    if (this.isProcessing) {
+                        this.showNotification('Дождитесь завершения обработки платежа', 'info');
+                        return;
+                    }
+                    window.location.href = '/index.html';
+                });
+
+                EventBus.on('component:action:open_balance', () => {
+                    // Уже на странице баланса
+                });
+
+                EventBus.on(EventBus.EVENTS.PAYMENT_SUCCESS, (data) => {
+                    this.handlePaymentSuccess(data);
+                });
+
+                EventBus.on(EventBus.EVENTS.PAYMENT_FAILED, (data) => {
+                    this.handlePaymentFailed(data);
+                });
+
+                EventBus.on(EventBus.EVENTS.BALANCE_UPDATED, (data) => {
+                    this.updateBalance(data.balance);
+                });
+
+                // Обработка Enter в input
+                document.getElementById('amountInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !this.isProcessing) {
+                        this.processDeposit();
+                    }
+                });
+
+                // Предотвращаем ввод букв
+                document.getElementById('amountInput').addEventListener('keydown', (e) => {
+                    const allowed = [46, 8, 9, 27, 13, 110, 190, 35, 36, 37, 39, 40, 38];
+                    if (allowed.indexOf(e.keyCode) !== -1 ||
+                        (e.keyCode === 65 && e.ctrlKey === true) ||
+                        (e.keyCode === 67 && e.ctrlKey === true) ||
+                        (e.keyCode === 86 && e.ctrlKey === true) ||
+                        (e.keyCode === 88 && e.ctrlKey === true)) {
+                        return;
+                    }
+                    if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                        e.preventDefault();
+                    }
+                });
+            }
+
+            selectPaymentMethod(method, buttonElement) {
+                if (this.isProcessing) return;
+                
+                this.currentPaymentMethod = method;
+                
+                // Обновляем кнопки
+                document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                buttonElement.classList.add('active');
+                
+                // Обновляем UI
+                this.updateCurrencyDisplay();
+                this.updateQuickButtons();
+                
+                // Очищаем input
+                document.getElementById('amountInput').value = '';
+                this.updateDepositButton();
+            }
+
+            updateCurrencyDisplay() {
+                const currencyElement = document.getElementById('currencySymbol');
+                const amountInput = document.getElementById('amountInput');
+                
+                if (this.currentPaymentMethod === 'stars') {
+                    currencyElement.innerHTML = `
+                        <img src="/assets/icons/star_icon.png" alt="Stars" class="w-5 h-5">
+                        <span class="font-semibold text-yellow">⭐</span>
+                    `;
+                    amountInput.placeholder = '0';
+                    amountInput.max = '100000';
+                    amountInput.step = '1';
+                } else {
+                    currencyElement.innerHTML = `
+                        <img src="/assets/icons/ton_icon.png" alt="TON" class="w-5 h-5">
+                        <span class="font-semibold text-blue-400">TON</span>
+                    `;
+                    amountInput.placeholder = '0.0';
+                    amountInput.max = '1000';
+                    amountInput.step = '0.1';
+                }
+            }
+
+            updateQuickButtons() {
+                const starsButtons = document.getElementById('starsButtons');
+                const tonButtons = document.getElementById('tonButtons');
+                
+                if (this.currentPaymentMethod === 'stars') {
+                    starsButtons.classList.remove('hidden');
+                    tonButtons.classList.add('hidden');
+                } else {
+                    starsButtons.classList.add('hidden');
+                    tonButtons.classList.remove('hidden');
+                }
+            }
+
+            updateDepositButton() {
+                const amountInput = document.getElementById('amountInput');
+                const depositBtn = document.getElementById('depositBtn');
+                const amount = parseFloat(amountInput.value);
+                
+                if (amount && amount > 0 && !this.isProcessing) {
+                    depositBtn.disabled = false;
+                    depositBtn.classList.remove('opacity-50');
+                } else {
+                    depositBtn.disabled = true;
+                    depositBtn.classList.add('opacity-50');
+                }
+            }
+
+            quickTopup(amount, method) {
+                if (this.isProcessing) return;
+                
+                // Устанавливаем метод если отличается
+                if (method !== this.currentPaymentMethod) {
+                    const button = document.querySelector(`[data-method="${method}"]`);
+                    if (button) {
+                        this.selectPaymentMethod(method, button);
+                    }
+                }
+                
+                // Устанавливаем сумму
+                document.getElementById('amountInput').value = amount;
+                this.updateDepositButton();
+                
+                // Автоматически обрабатываем платеж через короткую задержку
+                setTimeout(() => {
+                    this.processDeposit();
+                }, 300);
+            }
+
+            async processDeposit() {
+                if (this.isProcessing) return;
+                
+                const amountInput = document.getElementById('amountInput');
+                const amount = parseFloat(amountInput.value);
+                
+                if (!amount || amount <= 0) {
+                    this.showNotification('Введите корректную сумму', 'error');
+                    return;
+                }
+                
+                // Валидация лимитов
+                try {
+                    PaymentService.validatePaymentAmount(amount, this.currentPaymentMethod);
+                } catch (error) {
+                    this.showNotification(error.message, 'error');
+                    return;
+                }
+                
+                this.isProcessing = true;
+                this.updateDepositButtonLoading(true);
+                
+                try {
+                    // Показываем loading modal
+                    await this.showLoadingModal();
+                    
+                    let result;
+                    if (this.currentPaymentMethod === 'stars') {
+                        result = await PaymentService.createStarsPayment(amount);
+                    } else {
+                        result = await PaymentService.createTonPayment(amount);
+                    }
+                    
+                    console.log('Платеж инициирован:', result);
+                    
+                } catch (error) {
+                    console.error('Ошибка обработки платежа:', error);
+                    this.hideLoadingModal();
+                    this.handlePaymentFailed({ error: error.message });
+                }
+            }
+
+            async showLoadingModal() {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Обработка платежа',
+                    show_header: true,
+                    show_footer: false
+                });
+
+                const modalBody = modal.querySelector('.modal__body');
+                modalBody.innerHTML = `
+                    <div class="text-center">
+                        <div id="loading-container"></div>
+                    </div>
+                `;
+
+                await ComponentLoader.render('loading', '#loading-container', {
+                    text: 'Обрабатываем ваш платеж...',
+                    show_payment: true
+                });
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+                
+                this.currentModal = modal;
+            }
+
+            hideLoadingModal() {
+                if (this.currentModal) {
+                    this.currentModal.classList.remove('show');
+                    setTimeout(() => {
+                        if (this.currentModal.parentNode) {
+                            this.currentModal.parentNode.removeChild(this.currentModal);
+                        }
+                        this.currentModal = null;
+                    }, 300);
+                }
+            }
+
+            handlePaymentSuccess(data) {
+                this.hideLoadingModal();
+                this.isProcessing = false;
+                this.updateDepositButtonLoading(false);
+                
+                // Очищаем input
+                document.getElementById('amountInput').value = '';
+                this.updateDepositButton();
+                
+                // Показываем успех
+                this.showSuccessModal(data);
+            }
+
+            handlePaymentFailed(data) {
+                this.hideLoadingModal();
+                this.isProcessing = false;
+                this.updateDepositButtonLoading(false);
+                
+                // Показываем ошибку
+                this.showErrorModal(data.error || 'Произошла ошибка при обработке платежа');
+            }
+
+            async showSuccessModal(data) {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Платеж успешен!',
+                    show_header: true,
+                    show_footer: true,
+                    confirm_text: 'Отлично!',
+                    show_confirm_btn: true,
+                    show_cancel_btn: false
+                });
+
+                const modalBody = modal.querySelector('.modal__body');
+                modalBody.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-green/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <img src="/assets/icons/check_icon.png" alt="Success" class="w-10 h-10">
+                        </div>
+                        <h3 class="text-xl font-bold text-green mb-2">Баланс пополнен!</h3>
+                        <p class="text-secondary mb-4">Средства поступили на ваш счёт</p>
+                        <div class="bg-secondary rounded-lg p-4">
+                            <div class="text-2xl font-bold text-yellow">${State.getBalance().toLocaleString()} ⭐</div>
+                            <div class="text-sm text-secondary">Ваш баланс</div>
+                        </div>
+                    </div>
+                `;
+
+                modal.querySelector('[data-action="confirm"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show', 'modal--fade');
+            }
+
+            async showErrorModal(error) {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Ошибка платежа',
+                    show_header: true,
+                    show_footer: true,
+                    confirm_text: 'Понятно',
+                    show_confirm_btn: true,
+                    show_cancel_btn: false
+                });
+
+                const modalBody = modal.querySelector('.modal__body');
+                modalBody.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-red/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <img src="/assets/icons/close_icon.png" alt="Error" class="w-10 h-10">
+                        </div>
+                        <h3 class="text-xl font-bold text-red-400 mb-2">Платеж не прошел</h3>
+                        <p class="text-secondary">${error}</p>
+                    </div>
+                `;
+
+                modal.querySelector('[data-action="confirm"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+            }
+
+            updateDepositButtonLoading(loading) {
+                const button = document.getElementById('depositBtn');
+                const text = document.getElementById('deposit-btn-text');
+                const loadingEl = document.getElementById('deposit-btn-loading');
+
+                if (loading) {
+                    button.disabled = true;
+                    text.textContent = 'Обработка...';
+                    loadingEl.classList.remove('hidden');
+                    button.classList.add('opacity-75');
+                } else {
+                    button.disabled = false;
+                    text.textContent = 'Пополнить';
+                    loadingEl.classList.add('hidden');
+                    button.classList.remove('opacity-75');
+                    this.updateDepositButton(); // Восстанавливаем правильное состояние
+                }
+            }
+
+            closeModal(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 300);
+            }
+
+            updateBalance(newBalance) {
+                const balanceElement = document.querySelector('.balance-widget__amount');
+                if (balanceElement) {
+                    balanceElement.textContent = newBalance;
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                EventBus.emit('notification:show', { message, type });
+            }
+
+            showError(message) {
+                console.error('Balance page error:', message);
+                this.showNotification(message, 'error');
+            }
+        }
+
+        // Инициализируем страницу
+        const BalancePage = new BalancePageController();
+        window.BalancePage = BalancePage;
+    </script>
+
+    <style>
+        /* Payment Method Buttons */
+        .payment-method-btn {
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            width: 100%;
+        }
+
+        .payment-method-btn:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .payment-method-btn.active {
+            border-color: var(--accent-yellow);
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .payment-method-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .payment-method-image {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .payment-method-info {
+            text-align: center;
+        }
+
+        /* Amount Input */
+        .amount-input-container input {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            padding-right: 80px;
+        }
+
+        .amount-currency {
+            pointer-events: none;
+        }
+
+        /* Quick Buttons */
+        .quick-btn {
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .quick-btn:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .quick-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .quick-btn-image {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+
+        .quick-btn-info {
+            text-align: center;
+        }
+
+        .quick-btn-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .quick-btn-currency {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Page Animations */
+        .payment-methods-section {
+            animation: fadeInUp 0.6s ease-out both;
+            animation-delay: 0.1s;
+        }
+
+        .amount-input-section {
+            animation: fadeInUp 0.6s ease-out both;
+            animation-delay: 0.2s;
+        }
+
+        .quick-topup-section {
+            animation: fadeInUp 0.6s ease-out both;
+            animation-delay: 0.3s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Button Press Effect */
+        .payment-method-btn:active,
+        .quick-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Success/Error Modal Styles */
+        .modal--fade .modal__content {
+            animation: modalFadeIn 0.5s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 375px) {
+            .payment-methods-section,
+            .amount-input-section,
+            .quick-topup-section {
+                padding: 0 var(--space-4);
+            }
+            
+            .payment-method-image {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .amount-input-container input {
+                font-size: 1.5rem;
+                padding-right: 70px;
+            }
+            
+            .quick-btn-image {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .quick-btn-amount {
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading state для кнопок */
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Специальные эффекты для активных элементов */
+        .payment-method-btn.active::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--accent-yellow), var(--accent-orange), var(--accent-yellow));
+            border-radius: inherit;
+            z-index: -1;
+            animation: borderGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</body>
+</html>

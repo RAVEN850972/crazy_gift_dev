@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CrazyGift - Telegram WebApp Casino</title>
+    
+    <!-- Telegram WebApp -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- TON Connect UI -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    
+    <!-- CSS - порядок важен -->
+    <link rel="stylesheet" href="/styles/base/variables.css">
+    <link rel="stylesheet" href="/styles/utilities/utilities.css">
+    <link rel="stylesheet" href="/styles/components/components.css">
+    
+    <!-- Telegram WebApp compatibility -->
+    <script src="/js/core/telegram-webapp-init.js"></script>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Header Component -->
+    <div id="header-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" style="margin-top: var(--header-height); padding-bottom: calc(var(--nav-height) + 20px);">
+        <!-- Live Feed Section -->
+        <section class="live-feed mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-primary">Лента дропа</h2>
+                <div class="flex items-center gap-2 bg-green/10 border border-green/30 px-3 py-1 rounded-xl">
+                    <img src="/assets/icons/internet_icon.png" alt="Online" class="w-4 h-4">
+                    <span class="text-sm font-medium text-green" id="online-count">300</span>
+                </div>
+            </div>
+            
+            <!-- Live Items Container -->
+            <div class="live-feed-items flex gap-3 overflow-x-auto pb-2">
+                <!-- Timer Block -->
+                <div class="live-item timer flex-shrink-0 w-18 h-28 bg-secondary rounded-lg flex flex-col items-center justify-center text-center">
+                    <img src="/assets/icons/king_icon.png" alt="King" class="w-4 h-4 opacity-70">
+                    <div class="text-xs font-medium mt-2 mb-2">24ч.</div>
+                    <img src="/assets/icons/arrow_icon.png" alt="Arrow" class="w-4 h-4 opacity-70">
+                </div>
+                
+                <!-- Dynamic Live Items -->
+                <div id="live-items-container" class="flex gap-3">
+                    <!-- Будут загружены динамически -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Promotional Banner -->
+        <section class="promo-banner mb-8">
+            <div class="relative overflow-hidden rounded-lg h-25 cursor-pointer transition hover:scale-102" onclick="window.location.href='/referral.html'">
+                <img src="/assets/promo_banner.png" alt="Promotional Banner" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- Cases Section -->
+        <section class="cases-section">
+            <!-- Loading State -->
+            <div id="cases-loading" class="hidden">
+                <div id="cases-loading-container"></div>
+            </div>
+            
+            <!-- Cases Grid -->
+            <div id="cases-grid" class="grid-2 gap-4">
+                <!-- Cases будут загружены динамически -->
+            </div>
+            
+            <!-- Error State -->
+            <div id="cases-error" class="hidden text-center py-8">
+                <div class="text-muted mb-4">⚠️</div>
+                <h3 class="text-lg font-semibold mb-2">Ошибка загрузки</h3>
+                <p class="text-secondary mb-4">Не удалось загрузить кейсы</p>
+                <button class="btn btn--primary" onclick="MainPage.loadCases()">
+                    Попробовать снова
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigation Component -->
+    <div id="navigation-container"></div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts - порядок важен -->
+    <script src="/js/core/eventBus.js"></script>
+    <script src="/js/core/state.js"></script>
+    <script src="/js/core/api.js"></script>
+    <script src="/js/core/componentLoader.js"></script>
+    <script src="/js/services/gameService.js"></script>
+    <script src="/js/services/paymentService.js"></script>
+    
+    <!-- Page Script -->
+    <script>
+        // Main Page Controller
+        class MainPageController {
+            constructor() {
+                this.cases = [];
+                this.liveFeed = [];
+                this.isLoading = false;
+                this.init();
+            }
+
+            async init() {
+                console.log('🏠 Инициализация главной страницы');
+                
+                try {
+                    // Инициализируем компоненты
+                    await this.loadComponents();
+                    
+                    // Настраиваем события
+                    this.setupEventListeners();
+                    
+                    // Загружаем данные
+                    await this.loadInitialData();
+                    
+                    // Настраиваем периодические обновления
+                    this.setupPeriodicUpdates();
+                    
+                } catch (error) {
+                    console.error('Ошибка инициализации главной страницы:', error);
+                    this.showError('Ошибка загрузки приложения');
+                }
+            }
+
+            async loadComponents() {
+                // Загружаем header
+                await ComponentLoader.render('header', '#header-container', {
+                    logo_src: '/assets/icons/triangle_icon.png',
+                    balance: State.getBalance(),
+                    show_title: false
+                });
+
+                // Загружаем navigation
+                await ComponentLoader.render('navigation', '#navigation-container');
+                
+                // Устанавливаем активную страницу
+                this.setActiveNavigation('main');
+            }
+
+            setupEventListeners() {
+                // Слушаем события компонентов
+                EventBus.on('component:action:navigate_back', () => {
+                    window.location.href = '/profile.html';
+                });
+
+                EventBus.on('component:action:open_balance', () => {
+                    window.location.href = '/balance.html';
+                });
+
+                EventBus.on('component:action:open_case', (data) => {
+                    this.openCase(data.element.dataset.caseId);
+                });
+
+                // Слушаем изменения состояния
+                EventBus.on(EventBus.EVENTS.BALANCE_UPDATED, (data) => {
+                    this.updateBalance(data.balance);
+                });
+
+                EventBus.on(EventBus.EVENTS.CASE_OPENED, (data) => {
+                    if (data.status === 'success') {
+                        this.onCaseOpened(data.result);
+                    }
+                });
+
+                // Слушаем WebSocket события
+                EventBus.on(EventBus.EVENTS.WS_MESSAGE, (data) => {
+                    if (data.type === 'live_feed_update') {
+                        this.updateLiveFeed(data.data);
+                    }
+                });
+            }
+
+            async loadInitialData() {
+                // Показываем loading
+                this.showLoading(true);
+
+                try {
+                    // Загружаем кейсы и live feed параллельно
+                    const [cases, liveFeed, stats] = await Promise.all([
+                        this.loadCases(),
+                        this.loadLiveFeed(),
+                        this.loadGlobalStats()
+                    ]);
+
+                    // Обновляем онлайн счетчик
+                    if (stats.online_now) {
+                        document.getElementById('online-count').textContent = stats.online_now;
+                    }
+
+                } catch (error) {
+                    console.error('Ошибка загрузки данных:', error);
+                    this.showError('Не удалось загрузить данные');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async loadCases() {
+                try {
+                    this.cases = await GameService.getCases();
+                    await this.renderCases();
+                    return this.cases;
+                } catch (error) {
+                    console.error('Ошибка загрузки кейсов:', error);
+                    this.showCasesError();
+                    throw error;
+                }
+            }
+
+            async renderCases() {
+                const container = document.getElementById('cases-grid');
+                container.innerHTML = '';
+
+                for (const caseData of this.cases) {
+                    const caseElement = await ComponentLoader.create('case-card', {
+                        image: caseData.image_url,
+                        name: caseData.name,
+                        price: caseData.price,
+                        description: caseData.description,
+                        rarity: caseData.rarity || 'common',
+                        status: caseData.is_new ? 'Новый' : null,
+                        show_status: caseData.is_new,
+                        items_count: `${caseData.items_count || 12} предметов`,
+                        show_items_count: true
+                    });
+
+                    caseElement.dataset.caseId = caseData.id;
+                    container.appendChild(caseElement);
+                }
+            }
+
+            async loadLiveFeed() {
+                try {
+                    this.liveFeed = await GameService.getLiveFeed(10);
+                    this.renderLiveFeed();
+                    return this.liveFeed;
+                } catch (error) {
+                    console.error('Ошибка загрузки live feed:', error);
+                    // Live feed не критичен, не показываем ошибку
+                }
+            }
+
+            renderLiveFeed() {
+                const container = document.getElementById('live-items-container');
+                container.innerHTML = '';
+
+                this.liveFeed.forEach(item => {
+                    const liveItem = document.createElement('div');
+                    liveItem.className = 'live-item flex-shrink-0 w-28 h-28 bg-secondary rounded-lg flex items-center justify-center relative overflow-hidden';
+                    
+                    // Добавляем эффект свечения по редкости
+                    const rarityClass = `live-item--${item.rarity || 'common'}`;
+                    liveItem.classList.add(rarityClass);
+                    
+                    liveItem.innerHTML = `
+                        <img src="${item.image_url}" alt="${item.item_name}" class="w-16 h-16 object-contain">
+                    `;
+                    
+                    container.appendChild(liveItem);
+                });
+            }
+
+            async loadGlobalStats() {
+                try {
+                    return await GameService.getGlobalStats();
+                } catch (error) {
+                    console.error('Ошибка загрузки статистики:', error);
+                    return {};
+                }
+            }
+
+            async openCase(caseId) {
+                try {
+                    // Проверяем баланс
+                    const caseData = this.cases.find(c => c.id == caseId);
+                    if (!caseData) {
+                        throw new Error('Кейс не найден');
+                    }
+
+                    const balance = State.getBalance();
+                    if (balance < caseData.price) {
+                        // Показываем модалку пополнения баланса
+                        await this.showBalanceModal();
+                        return;
+                    }
+
+                    // Переходим на страницу кейса
+                    window.location.href = `/case-detail.html?id=${caseId}`;
+
+                } catch (error) {
+                    console.error('Ошибка открытия кейса:', error);
+                    this.showNotification(error.message, 'error');
+                }
+            }
+
+            async showBalanceModal() {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Недостаточно средств',
+                    content: 'У вас недостаточно звёзд для открытия этого кейса. Пополните баланс и попробуйте снова.',
+                    show_header: true,
+                    show_footer: true,
+                    confirm_text: 'Пополнить',
+                    cancel_text: 'Отмена',
+                    show_confirm_btn: true,
+                    show_cancel_btn: true
+                });
+
+                // Добавляем обработчики
+                modal.querySelector('[data-action="confirm"]').onclick = () => {
+                    window.location.href = '/balance.html';
+                };
+                
+                modal.querySelector('[data-action="cancel"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+            }
+
+            closeModal(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 300);
+            }
+
+            showLoading(show) {
+                const loading = document.getElementById('cases-loading');
+                const grid = document.getElementById('cases-grid');
+                
+                if (show) {
+                    ComponentLoader.render('loading', '#cases-loading-container', {
+                        text: 'Загружаем кейсы...',
+                        show_skeleton: true
+                    });
+                    loading.classList.remove('hidden');
+                    grid.classList.add('hidden');
+                } else {
+                    loading.classList.add('hidden');
+                    grid.classList.remove('hidden');
+                }
+            }
+
+            showCasesError() {
+                document.getElementById('cases-error').classList.remove('hidden');
+                document.getElementById('cases-grid').classList.add('hidden');
+            }
+
+            updateBalance(newBalance) {
+                // Обновляем баланс в header
+                const balanceElement = document.querySelector('.balance-widget__amount');
+                if (balanceElement) {
+                    balanceElement.textContent = newBalance;
+                }
+            }
+
+            updateLiveFeed(newItem) {
+                // Добавляем новый элемент в начало live feed
+                const container = document.getElementById('live-items-container');
+                const firstChild = container.firstElementChild;
+                
+                const liveItem = document.createElement('div');
+                liveItem.className = 'live-item flex-shrink-0 w-28 h-28 bg-secondary rounded-lg flex items-center justify-center relative overflow-hidden';
+                liveItem.innerHTML = `
+                    <img src="${newItem.image_url}" alt="${newItem.item_name}" class="w-16 h-16 object-contain">
+                `;
+                
+                if (firstChild) {
+                    container.insertBefore(liveItem, firstChild);
+                } else {
+                    container.appendChild(liveItem);
+                }
+                
+                // Удаляем старые элементы если их больше 10
+                while (container.children.length > 10) {
+                    container.removeChild(container.lastElementChild);
+                }
+            }
+
+            setActiveNavigation(page) {
+                const navItems = document.querySelectorAll('.navigation__item');
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.page === page) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+
+            setupPeriodicUpdates() {
+                // Обновляем live feed каждые 30 секунд
+                setInterval(() => {
+                    this.loadLiveFeed();
+                }, 30000);
+
+                // Обновляем статистику каждые 60 секунд
+                setInterval(async () => {
+                    const stats = await this.loadGlobalStats();
+                    if (stats.online_now) {
+                        document.getElementById('online-count').textContent = stats.online_now;
+                    }
+                }, 60000);
+            }
+
+            showNotification(message, type = 'info') {
+                EventBus.emit('notification:show', { message, type });
+            }
+
+            onCaseOpened(result) {
+                // Обновляем live feed при открытии кейса
+                this.loadLiveFeed();
+            }
+        }
+
+        // Инициализируем страницу
+        const MainPage = new MainPageController();
+        
+        // Экспортируем в глобальную область
+        window.MainPage = MainPage;
+    </script>
+
+    <style>
+        /* Дополнительные стили для главной страницы */
+        .live-item {
+            background: #111111;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all var(--transition-normal);
+        }
+
+        .live-item.timer {
+            width: 70px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Эффекты редкости для live items */
+        .live-item--rare {
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .live-item--epic {
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+        }
+
+        .live-item--legendary {
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+        }
+
+        .live-item--mythic {
+            border-color: rgba(239, 68, 68, 0.4);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Прокрутка live feed */
+        .live-feed-items {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .live-feed-items::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 375px) {
+            .main-content {
+                padding: 0 15px 20px;
+            }
+            
+            .live-item {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .live-item.timer {
+                width: 60px;
+            }
+        }
+    </style>
+</body>
+</html>

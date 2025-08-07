@@ -1,0 +1,106 @@
+<!-- components/header.html - Универсальная шапка приложения -->
+<header class="header fixed top-0 left-0 right-0 flex justify-between items-center px-5 py-4 z-100">
+    <!-- Левая часть - лого или кнопка назад -->
+    <div class="header__left">
+        <div class="header__logo cursor-pointer transition" data-action="navigate_back">
+            <img 
+                data-img="logo_src" 
+                src="/assets/icons/triangle_icon.png" 
+                alt="Logo" 
+                class="w-5 h-5"
+            >
+        </div>
+    </div>
+
+    <!-- Центральная часть - заголовок (опционально) -->
+    <div class="header__center" data-show="title">
+        <h1 class="text-lg font-semibold text-primary" data-text="title">
+            CrazyGift
+        </h1>
+    </div>
+
+    <!-- Правая часть - баланс -->
+    <div class="header__right">
+        <div class="header__balance cursor-pointer transition" data-action="open_balance">
+            <div class="balance-widget flex items-center gap-2 px-4 py-2 rounded-xl transition">
+                <img 
+                    src="/assets/icons/wallet_icon.png" 
+                    alt="Balance" 
+                    class="balance-widget__icon w-4 h-4"
+                >
+                <span class="balance-widget__amount text-sm font-semibold text-yellow" data-text="balance">
+                    1451
+                </span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<style>
+.header {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    height: var(--header-height);
+}
+
+.header__logo {
+    width: 40px;
+    height: 40px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header__logo:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.balance-widget {
+    background: linear-gradient(200deg, #221300, #ffbb00);
+    box-shadow: var(--shadow-button);
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.balance-widget:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+.balance-widget__amount {
+    color: var(--accent-yellow);
+    min-width: 40px;
+    text-align: center;
+}
+
+/* Состояния для разных типов страниц */
+.header--main .header__logo {
+    /* Стили для главной страницы */
+}
+
+.header--back .header__logo img {
+    transform: rotate(180deg);
+}
+
+.header--profile .header__center {
+    display: none;
+}
+
+@media (max-width: 375px) {
+    .header {
+        padding: var(--space-3) var(--space-4);
+    }
+    
+    .balance-widget {
+        padding: var(--space-2) var(--space-3);
+    }
+    
+    .balance-widget__amount {
+        font-size: var(--font-size-xs);
+    }
+}
+</style>

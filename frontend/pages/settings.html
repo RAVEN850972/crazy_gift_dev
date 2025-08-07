@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CrazyGift - Настройки</title>
+    
+    <!-- Telegram WebApp -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- TON Connect UI -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/styles/base/variables.css">
+    <link rel="stylesheet" href="/styles/utilities/utilities.css">
+    <link rel="stylesheet" href="/styles/components/components.css">
+    
+    <!-- Telegram WebApp compatibility -->
+    <script src="/js/core/telegram-webapp-init.js"></script>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Header Component -->
+    <div id="header-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" style="margin-top: var(--header-height); padding-bottom: calc(var(--nav-height) + 20px);">
+        <!-- Settings Header -->
+        <section class="settings-header text-center mb-6">
+            <h1 class="text-2xl font-bold">Настройки</h1>
+        </section>
+
+        <!-- Promo Code Section -->
+        <section class="settings-section mb-6 px-5">
+            <div class="card card--clickable" onclick="SettingsPage.showPromoModal()">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-yellow/20 rounded-lg flex items-center justify-center">
+                            <span class="text-xl">🎁</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-primary">Введите промокод</h3>
+                            <p class="text-sm text-secondary">Получите бонусные звёзды</p>
+                        </div>
+                    </div>
+                    <span class="text-yellow text-xl">›</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invite Friends Section -->
+        <section class="settings-section mb-6 px-5">
+            <div class="flex gap-3">
+                <button class="btn btn--primary flex-1" onclick="SettingsPage.inviteFriends()">
+                    <img src="/assets/icons/user_add_icon.png" alt="Invite" class="w-5 h-5">
+                    <span>Пригласить друзей</span>
+                </button>
+                <button class="btn btn--secondary w-12 h-12 p-0" onclick="SettingsPage.copyReferralLink()">
+                    <img src="/assets/icons/copy_icon.png" alt="Copy" class="w-5 h-5">
+                </button>
+            </div>
+        </section>
+
+        <!-- Referrals Section -->
+        <section class="settings-section mb-6 px-5">
+            <div class="card card--clickable" onclick="window.location.href='/referral.html'">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green/20 rounded-lg flex items-center justify-center">
+                            <img src="/assets/icons/ref_icon.png" alt="Referrals" class="w-6 h-6">
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-primary">Рефералы</h3>
+                            <p class="text-sm text-secondary">Программа партнёрства</p>
+                        </div>
+                    </div>
+                    <span class="text-yellow text-xl">›</span>
+                </div>
+                
+                <!-- Referral Stats -->
+                <div class="bg-secondary rounded-lg p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="/assets/icons/ref_icon.png" alt="Friends" class="w-5 h-5 opacity-70">
+                            <span class="text-sm text-secondary">Друзей приглашено</span>
+                        </div>
+                        <span class="text-lg font-bold text-yellow" id="friends-count">999</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wallet Section -->
+        <section class="settings-section mb-6 px-5">
+            <h3 class="text-lg font-semibold mb-4">Кошелек</h3>
+            <div id="wallet-container">
+                <!-- Кошелек будет загружен динамически -->
+            </div>
+        </section>
+
+        <!-- Additional Settings -->
+        <section class="settings-section px-5">
+            <h3 class="text-lg font-semibold mb-4">Дополнительные настройки</h3>
+            
+            <!-- Language Setting -->
+            <div class="card mb-4">
+                <div class="settings-item flex items-center justify-between cursor-pointer" onclick="SettingsPage.showLanguageModal()">
+                    <div class="flex items-center gap-4">
+                        <img src="/assets/icons/us_lang_icon.png" alt="Language" class="w-8 h-8 rounded">
+                        <div>
+                            <h4 class="font-medium text-primary">English</h4>
+                            <p class="text-sm text-secondary" id="current-language">English</p>
+                        </div>
+                    </div>
+                    <span class="text-yellow text-xl">›</span>
+                </div>
+            </div>
+            
+            <!-- Sound Setting -->
+            <div class="card mb-4">
+                <div class="settings-item flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue/20 rounded-lg flex items-center justify-center">
+                            <span class="text-xl">🔊</span>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-primary">Звук</h4>
+                            <p class="text-sm text-secondary">Звуковые эффекты</p>
+                        </div>
+                    </div>
+                    <div class="toggle-switch" onclick="SettingsPage.toggleSound()">
+                        <div class="toggle-slider" id="soundToggle"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vibration Setting -->
+            <div class="card mb-4">
+                <div class="settings-item flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple/20 rounded-lg flex items-center justify-center">
+                            <span class="text-xl">📳</span>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-primary">Вибрация</h4>
+                            <p class="text-sm text-secondary">Тактильная обратная связь</p>
+                        </div>
+                    </div>
+                    <div class="toggle-switch" onclick="SettingsPage.toggleVibration()">
+                        <div class="toggle-slider" id="vibrationToggle"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Info -->
+            <div class="card">
+                <div class="settings-item">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-yellow/20 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <img src="/assets/icons/triangle_icon.png" alt="Logo" class="w-8 h-8">
+                        </div>
+                        <h4 class="font-semibold text-primary mb-1">CrazyGift</h4>
+                        <p class="text-sm text-secondary mb-2" id="app-version">Версия 1.0.0</p>
+                        <p class="text-xs text-muted">Telegram WebApp Casino</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigation Component -->
+    <div id="navigation-container"></div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/core/eventBus.js"></script>
+    <script src="/js/core/state.js"></script>
+    <script src="/js/core/api.js"></script>
+    <script src="/js/core/componentLoader.js"></script>
+    <script src="/js/services/gameService.js"></script>
+    <script src="/js/services/paymentService.js"></script>
+    <script src="/js/ton-connect.js"></script>
+    <script src="/js/app.js"></script>
+
+    <!-- Page Script -->
+    <script>
+        class SettingsPageController {
+            constructor() {
+                this.settings = {
+                    sound: true,
+                    vibration: false,
+                    language: 'en'
+                };
+                this.referralCode = 'CG' + Math.random().toString(36).substr(2, 8).toUpperCase();
+                this.init();
+            }
+
+            async init() {
+                console.log('⚙️ Инициализация страницы настроек');
+
+                try {
+                    // Ждем готовности приложения
+                    if (!window.CrazyGift?.isReady()) {
+                        await new Promise(resolve => {
+                            EventBus.once('app:ready', resolve);
+                        });
+                    }
+
+                    // Загружаем компоненты
+                    await this.loadComponents();
+                    
+                    // Загружаем настройки
+                    this.loadSettings();
+                    
+                    // Настраиваем события
+                    this.setupEventListeners();
+                    
+                    // Загружаем данные
+                    await this.loadInitialData();
+                    
+                    // Обновляем UI
+                    this.updateUI();
+
+                } catch (error) {
+                    console.error('Ошибка инициализации страницы настроек:', error);
+                    this.showError('Ошибка загрузки настроек');
+                }
+            }
+
+            async loadComponents() {
+                // Header с кнопкой назад
+                await ComponentLoader.render('header', '#header-container', {
+                    logo_src: '/assets/icons/triangle_icon.png',
+                    balance: State.getBalance(),
+                    show_title: false
+                });
+
+                // Navigation
+                await ComponentLoader.render('navigation', '#navigation-container');
+                this.setActiveNavigation('main');
+                
+                // Кошелек
+                await this.loadWalletComponent();
+            }
+
+            async loadWalletComponent() {
+                const container = document.getElementById('wallet-container');
+                const walletStatus = PaymentService.getTonWalletStatus();
+                
+                if (walletStatus.connected) {
+                    // Подключенный кошелек
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-yellow/20 rounded-lg flex items-center justify-center">
+                                        <img src="/assets/icons/ton_icon.png" alt="TON" class="w-6 h-6">
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-primary">TON Кошелек</h4>
+                                        <p class="text-sm text-secondary">${this.formatAddress(walletStatus.address)}</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn--secondary btn--sm" onclick="SettingsPage.showWalletModal()">
+                                    Управление
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Не подключен
+                    container.innerHTML = `
+                        <button class="btn btn--primary btn--full" onclick="SettingsPage.connectWallet()">
+                            <img src="/assets/icons/ton_icon.png" alt="TON" class="w-5 h-5">
+                            <span>Подключить TON кошелек</span>
+                        </button>
+                    `;
+                }
+            }
+
+            setupEventListeners() {
+                EventBus.on('component:action:navigate_back', () => {
+                    window.location.href = '/profile.html';
+                });
+
+                EventBus.on('component:action:open_balance', () => {
+                    window.location.href = '/balance.html';
+                });
+
+                EventBus.on(EventBus.EVENTS.BALANCE_UPDATED, (data) => {
+                    this.updateBalance(data.balance);
+                });
+
+                EventBus.on('ton:status_changed', () => {
+                    this.loadWalletComponent();
+                });
+            }
+
+            loadSettings() {
+                try {
+                    const savedSettings = localStorage.getItem('gameSettings');
+                    if (savedSettings) {
+                        this.settings = { ...this.settings, ...JSON.parse(savedSettings) };
+                    }
+                } catch (error) {
+                    console.error('Ошибка загрузки настроек:', error);
+                }
+            }
+
+            saveSettings() {
+                try {
+                    localStorage.setItem('gameSettings', JSON.stringify(this.settings));
+                    State.update('settings', this.settings);
+                } catch (error) {
+                    console.error('Ошибка сохранения настроек:', error);
+                }
+            }
+
+            async loadInitialData() {
+                try {
+                    // Загружаем статистику рефералов
+                    const stats = await this.loadReferralStats();
+                    if (stats.friends_invited) {
+                        document.getElementById('friends-count').textContent = stats.friends_invited;
+                    }
+
+                    // Загружаем версию приложения
+                    const version = window.CrazyGift?.getVersion() || '1.0.0';
+                    document.getElementById('app-version').textContent = `Версия ${version}`;
+
+                } catch (error) {
+                    console.warn('Ошибка загрузки дополнительных данных:', error);
+                }
+            }
+
+            async loadReferralStats() {
+                try {
+                    const response = await api.get('/users/referral-stats');
+                    return response.data;
+                } catch (error) {
+                    return { friends_invited: 999 }; // fallback
+                }
+            }
+
+            updateUI() {
+                // Обновляем toggle switches
+                const soundToggle = document.getElementById('soundToggle');
+                const vibrationToggle = document.getElementById('vibrationToggle');
+                
+                if (this.settings.sound) {
+                    soundToggle.classList.add('active');
+                    soundToggle.parentElement.classList.add('active');
+                } else {
+                    soundToggle.classList.remove('active');
+                    soundToggle.parentElement.classList.remove('active');
+                }
+                
+                if (this.settings.vibration) {
+                    vibrationToggle.classList.add('active');
+                    vibrationToggle.parentElement.classList.add('active');
+                } else {
+                    vibrationToggle.classList.remove('active');
+                    vibrationToggle.parentElement.classList.remove('active');
+                }
+
+                // Обновляем язык
+                this.updateLanguageDisplay();
+            }
+
+            updateLanguageDisplay() {
+                const languageNames = {
+                    'en': 'English',
+                    'ru': 'Русский'
+                };
+                
+                const currentLangElement = document.getElementById('current-language');
+                if (currentLangElement) {
+                    currentLangElement.textContent = languageNames[this.settings.language] || 'English';
+                }
+            }
+
+            toggleSound() {
+                this.settings.sound = !this.settings.sound;
+                this.updateUI();
+                this.saveSettings();
+                
+                if (this.settings.sound) {
+                    this.playSound('toggle');
+                }
+                
+                this.triggerHaptic('light');
+                this.showNotification(this.settings.sound ? 'Звук включен' : 'Звук выключен', 'info');
+            }
+
+            toggleVibration() {
+                this.settings.vibration = !this.settings.vibration;
+                this.updateUI();
+                this.saveSettings();
+                
+                if (this.settings.vibration) {
+                    this.triggerHaptic('medium');
+                }
+                
+                this.showNotification(this.settings.vibration ? 'Вибрация включена' : 'Вибрация выключена', 'info');
+            }
+
+            async showPromoModal() {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Введите промокод',
+                    show_header: true,
+                    show_footer: true,
+                    show_form: true,
+                    input_label: 'Промокод',
+                    input_placeholder: 'Введите промокод',
+                    input_name: 'promo_code',
+                    input_type: 'text',
+                    confirm_text: 'Применить',
+                    cancel_text: 'Отмена',
+                    show_confirm_btn: true,
+                    show_cancel_btn: true
+                });
+
+                // Обработчики
+                modal.querySelector('[data-action="confirm"]').onclick = () => {
+                    const form = modal.querySelector('.modal__form');
+                    const formData = new FormData(form);
+                    const promoCode = formData.get('promo_code');
+                    this.applyPromoCode(promoCode);
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="cancel"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                // Обработка формы
+                EventBus.on('component:form:modal_form', (data) => {
+                    this.applyPromoCode(data.data.promo_code);
+                    this.closeModal(modal);
+                });
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+
+                // Фокус на input
+                setTimeout(() => {
+                    const input = modal.querySelector('input[name="promo_code"]');
+                    if (input) input.focus();
+                }, 300);
+            }
+
+            async applyPromoCode(promoCode) {
+                if (!promoCode?.trim()) {
+                    this.showNotification('Введите промокод', 'error');
+                    return;
+                }
+
+                try {
+                    // В реальном приложении отправляем на сервер
+                    const response = await api.post('/promo/activate', {
+                        promo_code: promoCode.trim().toUpperCase()
+                    });
+
+                    if (response.success) {
+                        const reward = response.data.reward;
+                        State.updateBalance(reward.stars);
+                        this.updateBalance(State.getBalance());
+                        this.showNotification(`Промокод активирован! Получено ${reward.stars} звёзд`, 'success');
+                    }
+
+                } catch (error) {
+                    // Fallback демо логика
+                    const validPromoCodes = ['WELCOME100', 'BONUS50', 'GIFT25', 'START75'];
+                    const code = promoCode.trim().toUpperCase();
+                    
+                    if (validPromoCodes.includes(code)) {
+                        const rewards = { 'WELCOME100': 100, 'BONUS50': 50, 'GIFT25': 25, 'START75': 75 };
+                        const reward = rewards[code];
+                        
+                        State.updateBalance(reward);
+                        this.updateBalance(State.getBalance());
+                        this.showNotification(`Промокод активирован! Получено ${reward} звёзд`, 'success');
+                    } else {
+                        this.showNotification('Недействительный промокод', 'error');
+                    }
+                }
+            }
+
+            async showLanguageModal() {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Выберите язык',
+                    show_header: true,
+                    show_footer: false
+                });
+
+                const modalBody = modal.querySelector('.modal__body');
+                modalBody.innerHTML = `
+                    <div class="language-list">
+                        <div class="language-option ${this.settings.language === 'en' ? 'active' : ''}" onclick="SettingsPage.selectLanguage('en', this)">
+                            <div class="flex items-center gap-3">
+                                <img src="/assets/icons/us_lang_icon.png" alt="English" class="w-8 h-8 rounded">
+                                <span class="font-medium">English</span>
+                            </div>
+                            <div class="language-check ${this.settings.language === 'en' ? '' : 'hidden'}">
+                                <img src="/assets/icons/check_icon.png" alt="Selected" class="w-5 h-5">
+                            </div>
+                        </div>
+                        <div class="language-option ${this.settings.language === 'ru' ? 'active' : ''}" onclick="SettingsPage.selectLanguage('ru', this)">
+                            <div class="flex items-center gap-3">
+                                <img src="/assets/icons/ru_lang_icon.png" alt="Русский" class="w-8 h-8 rounded">
+                                <span class="font-medium">Русский</span>
+                            </div>
+                            <div class="language-check ${this.settings.language === 'ru' ? '' : 'hidden'}">
+                                <img src="/assets/icons/check_icon.png" alt="Selected" class="w-5 h-5">
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+            }
+
+            selectLanguage(langCode, element) {
+                this.settings.language = langCode;
+                this.saveSettings();
+                
+                // Обновляем UI модала
+                const modal = element.closest('.modal');
+                modal.querySelectorAll('.language-option').forEach(option => {
+                    option.classList.remove('active');
+                    option.querySelector('.language-check').classList.add('hidden');
+                });
+                
+                element.classList.add('active');
+                element.querySelector('.language-check').classList.remove('hidden');
+                
+                this.triggerHaptic('light');
+                
+                // Закрываем модал и обновляем отображение
+                setTimeout(() => {
+                    this.closeModal(modal);
+                    this.updateLanguageDisplay();
+                    this.showNotification('Язык изменен', 'info');
+                }, 300);
+            }
+
+            inviteFriends() {
+                const referralLink = `https://t.me/your_bot?start=${this.referralCode}`;
+                const message = `🎁 Присоединяйся к CrazyGift и получи бонусы!\n\nОткрывай кейсы, выигрывай подарки и получай реальные призы!\n\n${referralLink}`;
+                
+                this.triggerHaptic('light');
+                
+                if (window.Telegram?.WebApp) {
+                    try {
+                        window.Telegram.WebApp.openTelegramLink(
+                            `https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(message)}`
+                        );
+                    } catch (error) {
+                        this.copyToClipboard(referralLink);
+                        this.showNotification('Ссылка скопирована в буфер обмена', 'success');
+                    }
+                } else {
+                    this.copyToClipboard(referralLink);
+                    this.showNotification('Ссылка скопирована в буфер обмена', 'success');
+                }
+            }
+
+            copyReferralLink() {
+                const referralLink = `https://t.me/your_bot?start=${this.referralCode}`;
+                this.copyToClipboard(referralLink);
+                this.showNotification('Реферальная ссылка скопирована', 'success');
+                this.triggerHaptic('light');
+            }
+
+            async connectWallet() {
+                try {
+                    await PaymentService.connectTonWallet();
+                    this.showNotification('Кошелек успешно подключен!', 'success');
+                } catch (error) {
+                    console.error('Ошибка подключения кошелька:', error);
+                    this.showNotification('Не удалось подключить кошелек', 'error');
+                }
+            }
+
+            async showWalletModal() {
+                if (window.simpleTonConnect) {
+                    window.simpleTonConnect.showWalletModal();
+                } else {
+                    // Fallback modal
+                    const modal = await ComponentLoader.create('modal', {
+                        title: 'TON Кошелек',
+                        show_header: true,
+                        show_footer: true,
+                        content: 'Информация о подключенном кошельке',
+                        confirm_text: 'Отключить',
+                        cancel_text: 'Закрыть',
+                        show_confirm_btn: true,
+                        show_cancel_btn: true
+                    });
+
+                    modal.querySelector('[data-action="confirm"]').onclick = async () => {
+                        await PaymentService.disconnectTonWallet();
+                        this.closeModal(modal);
+                        this.showNotification('Кошелек отключен', 'info');
+                    };
+
+                    modal.querySelector('[data-action="cancel"]').onclick = () => {
+                        this.closeModal(modal);
+                    };
+
+                    modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                        this.closeModal(modal);
+                    };
+
+                    document.getElementById('modals-container').appendChild(modal);
+                    modal.classList.add('show');
+                }
+            }
+
+            // Утилиты
+            copyToClipboard(text) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text);
+                } else {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+            }
+
+            formatAddress(address) {
+                if (!address) return '';
+                return `${address.slice(0, 4)}...${address.slice(-4)}`;
+            }
+
+            playSound(type) {
+                if (!this.settings.sound) return;
+                
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                } catch (error) {
+                    console.log('Audio не поддерживается:', error);
+                }
+            }
+
+            triggerHaptic(type) {
+                if (window.triggerHaptic) {
+                    window.triggerHaptic(type);
+                }
+            }
+
+            closeModal(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 300);
+            }
+
+            updateBalance(newBalance) {
+                const balanceElement = document.querySelector('.balance-widget__amount');
+                if (balanceElement) {
+                    balanceElement.textContent = newBalance;
+                }
+            }
+
+            setActiveNavigation(page) {
+                const navItems = document.querySelectorAll('.navigation__item');
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.page === page) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+
+            showNotification(message, type = 'info') {
+                EventBus.emit('notification:show', { message, type });
+            }
+
+            showError(message) {
+                console.error('Settings page error:', message);
+                this.showNotification(message, 'error');
+            }
+        }
+
+        // Инициализируем страницу
+        const SettingsPage = new SettingsPageController();
+        window.SettingsPage = SettingsPage;
+    </script>
+
+    <style>
+        /* Toggle Switch Styles */
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition-normal);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-slider.active {
+            transform: translateX(24px);
+        }
+
+        /* Language Options */
+        .language-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .language-option:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .language-option.active {
+            border-color: var(--accent-yellow);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .language-check {
+            opacity: 0;
+            transition: var(--transition-normal);
+        }
+
+        .language-option.active .language-check {
+            opacity: 1;
+        }
+
+        /* Settings Items Animation */
+        .settings-section {
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .settings-section:nth-child(1) { animation-delay: 0.1s; }
+        .settings-section:nth-child(2) { animation-delay: 0.2s; }
+        .settings-section:nth-child(3) { animation-delay: 0.3s; }
+        .settings-section:nth-child(4) { animation-delay: 0.4s; }
+        .settings-section:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Interactive Effects */
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Responsive */
+        @media (max-width: 375px) {
+            .settings-section {
+                margin-bottom: var(--space-5);
+                padding: 0 var(--space-4);
+            }
+            
+            .settings-header {
+                padding: 0 var(--space-4);
+            }
+            
+            .toggle-switch {
+                width: 48px;
+                height: 26px;
+            }
+            
+            .toggle-slider {
+                width: 22px;
+                height: 22px;
+            }
+            
+            .toggle-slider.active {
+                transform: translateX(22px);
+            }
+        }
+    </style>
+</body>
+</html>

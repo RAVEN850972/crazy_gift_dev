@@ -1,0 +1,263 @@
+<!-- components/case-card.html - Карточка кейса для открытия -->
+<div class="case-card card card--clickable transition cursor-pointer" data-case-id="" data-action="open_case">
+    <!-- Изображение кейса -->
+    <div class="case-card__image relative overflow-hidden rounded-lg mb-4">
+        <img 
+            data-img="image" 
+            src="/assets/cases/case1.png" 
+            alt="" 
+            class="case-card__img w-full h-36 object-cover transition"
+        >
+        
+        <!-- Градиентный overlay -->
+        <div class="case-card__overlay absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition"></div>
+        
+        <!-- Редкость кейса (если есть) -->
+        <div class="case-card__rarity absolute top-2 left-2 badge badge--secondary text-xs" data-show="rarity">
+            <span data-text="rarity">Premium</span>
+        </div>
+        
+        <!-- Статус (новый, популярный и т.д.) -->
+        <div class="case-card__status absolute top-2 right-2" data-show="status">
+            <span class="badge badge--primary text-xs" data-text="status">Новый</span>
+        </div>
+        
+        <!-- Количество предметов -->
+        <div class="case-card__items-count absolute bottom-2 left-2 flex items-center gap-1 text-xs text-white/80" data-show="items_count">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            <span data-text="items_count">12 предметов</span>
+        </div>
+    </div>
+
+    <!-- Информация о кейсе -->
+    <div class="case-card__info">
+        <!-- Название -->
+        <h3 class="case-card__title text-base font-semibold text-primary mb-3 line-clamp-2" data-text="name">
+            Telegram Case #1
+        </h3>
+        
+        <!-- Описание (опционально) -->
+        <p class="case-card__description text-sm text-secondary mb-3 line-clamp-2" data-show="description" data-text="description">
+            Описание кейса с возможными призами
+        </p>
+        
+        <!-- Цена -->
+        <div class="case-card__price flex items-center justify-center gap-2 bg-yellow/10 border border-yellow/30 rounded-lg py-2 px-4 transition">
+            <span class="case-card__price-amount text-lg font-semibold text-primary" data-text="price">
+                150
+            </span>
+            <img 
+                src="/assets/icons/star_icon.png" 
+                alt="Stars" 
+                class="case-card__price-icon w-4 h-4"
+            >
+        </div>
+        
+        <!-- Дополнительная информация -->
+        <div class="case-card__meta flex justify-between items-center mt-3 text-xs text-muted" data-show="meta">
+            <!-- Вероятности -->
+            <div class="case-card__odds" data-show="odds">
+                <span data-text="win_chance">Шанс выигрыша: 85%</span>
+            </div>
+            
+            <!-- Открыто всего -->
+            <div class="case-card__opened" data-show="opened_count">
+                <span data-text="opened_count">Открыто: 1.2k</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading состояние -->
+    <div class="case-card__loading absolute inset-0 bg-black/80 flex items-center justify-center rounded-lg opacity-0 transition pointer-events-none">
+        <div class="loading loading--lg"></div>
+    </div>
+</div>
+
+<style>
+.case-card {
+    position: relative;
+    transition: all var(--transition-normal);
+    transform-origin: center;
+}
+
+.case-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+        var(--shadow-card),
+        0 0 20px rgba(255, 215, 0, 0.2);
+}
+
+.case-card:hover .case-card__overlay {
+    opacity: 1;
+}
+
+.case-card:hover .case-card__img {
+    transform: scale(1.05);
+}
+
+.case-card:active {
+    transform: translateY(-2px) scale(0.98);
+}
+
+.case-card__image {
+    background: var(--bg-primary);
+    height: 140px;
+}
+
+.case-card__img {
+    transition: transform var(--transition-slow);
+}
+
+.case-card__price {
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.2);
+}
+
+.case-card__price:hover {
+    background: rgba(255, 215, 0, 0.15);
+    border-color: rgba(255, 215, 0, 0.5);
+}
+
+/* Состояния карточки */
+.case-card--disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.case-card--loading .case-card__loading {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.case-card--featured {
+    border: 2px solid var(--accent-yellow);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.case-card--featured::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--accent-yellow), var(--accent-orange), var(--accent-yellow));
+    border-radius: inherit;
+    z-index: -1;
+    animation: borderGlow 2s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* Редкость кейсов */
+.case-card--common .case-card__rarity {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+}
+
+.case-card--rare .case-card__rarity {
+    background: rgba(59, 130, 246, 0.3);
+    color: #3b82f6;
+    border: 1px solid rgba(59, 130, 246, 0.5);
+}
+
+.case-card--epic .case-card__rarity {
+    background: rgba(139, 92, 246, 0.3);
+    color: #8b5cf6;
+    border: 1px solid rgba(139, 92, 246, 0.5);
+}
+
+.case-card--legendary .case-card__rarity {
+    background: rgba(245, 158, 11, 0.3);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+/* Анимация при появлении */
+.case-card {
+    animation: fadeInUp 0.6s ease-out both;
+}
+
+.case-card:nth-child(1) { animation-delay: 0.1s; }
+.case-card:nth-child(2) { animation-delay: 0.2s; }
+.case-card:nth-child(3) { animation-delay: 0.3s; }
+.case-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Truncate текст */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 375px) {
+    .case-card {
+        padding: var(--space-3);
+    }
+    
+    .case-card__image {
+        height: 120px;
+        margin-bottom: var(--space-3);
+    }
+    
+    .case-card__title {
+        font-size: var(--font-size-sm);
+        margin-bottom: var(--space-2);
+    }
+    
+    .case-card__description {
+        font-size: var(--font-size-xs);
+    }
+    
+    .case-card__price {
+        padding: var(--space-2) var(--space-3);
+    }
+    
+    .case-card__price-amount {
+        font-size: var(--font-size-base);
+    }
+}
+
+/* Эффект частиц для премиум кейсов */
+.case-card--premium::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="%23FFD700" opacity="0.8"/><circle cx="80" cy="30" r="1" fill="%23FFD700" opacity="0.6"/><circle cx="40" cy="70" r="1" fill="%23FFD700" opacity="0.7"/></svg>');
+    background-size: 50px 50px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    animation: particles 4s ease-in-out infinite;
+}
+
+.case-card--premium:hover::after {
+    opacity: 1;
+}
+
+@keyframes particles {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+</style>

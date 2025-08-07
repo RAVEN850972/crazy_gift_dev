@@ -1,0 +1,243 @@
+<!-- components/modal.html - Универсальная модальная система -->
+<div class="modal fixed inset-0 z-1000 hidden opacity-0 transition" data-modal-id="">
+    <!-- Overlay -->
+    <div class="modal__overlay absolute inset-0" data-action="close_modal"></div>
+    
+    <!-- Content -->
+    <div class="modal__content relative bg-secondary rounded-xl w-full transform transition">
+        <!-- Header -->
+        <div class="modal__header flex justify-between items-center p-5 border-b border-white/10" data-show="header">
+            <h3 class="modal__title text-lg font-semibold text-primary m-0" data-text="title">
+                Modal Title
+            </h3>
+            <button class="modal__close w-8 h-8 flex items-center justify-center text-muted hover:text-primary transition" data-action="close_modal">
+                <span class="text-xl">×</span>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal__body p-5">
+            <!-- Динамический контент -->
+            <div class="modal__content-slot" data-text="content">
+                Modal content goes here
+            </div>
+            
+            <!-- Форма (если есть) -->
+            <form class="modal__form" data-form="modal_form" data-show="form">
+                <div class="form-group mb-4" data-show="input">
+                    <label class="form-label text-sm font-medium text-secondary mb-2 block" data-text="input_label">
+                        Label
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-input w-full bg-white/5 border-2 border-white/10 rounded-lg p-4 text-base text-primary transition focus:border-yellow focus:bg-white/8" 
+                        data-attr-placeholder="input_placeholder"
+                        data-attr-name="input_name"
+                        data-attr-type="input_type"
+                    >
+                </div>
+                
+                <!-- Дополнительные поля -->
+                <div class="modal__form-fields"></div>
+            </form>
+
+            <!-- Loading состояние -->
+            <div class="modal__loading flex flex-col items-center gap-4 py-8 hidden">
+                <div class="loading loading--lg"></div>
+                <p class="text-secondary" data-text="loading_text">Обработка...</p>
+            </div>
+
+            <!-- Error состояние -->
+            <div class="modal__error bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4 hidden">
+                <p class="text-red-400 text-sm" data-text="error_text">Произошла ошибка</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal__footer p-5 border-t border-white/10 flex gap-3" data-show="footer">
+            <!-- Кнопки действий -->
+            <button class="btn btn--secondary flex-1" data-action="cancel" data-show="cancel_btn">
+                <span data-text="cancel_text">Отмена</span>
+            </button>
+            
+            <button class="btn btn--primary flex-1" data-action="confirm" data-show="confirm_btn">
+                <span data-text="confirm_text">Подтвердить</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal {
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.modal.show {
+    display: flex;
+    opacity: 1;
+}
+
+.modal__overlay {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.modal__content {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    max-width: 400px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.9);
+    transition: transform var(--transition-normal);
+}
+
+.modal.show .modal__content {
+    transform: scale(1);
+}
+
+.modal__close {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+}
+
+.modal__close:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Размеры модалок */
+.modal--sm .modal__content {
+    max-width: 320px;
+}
+
+.modal--lg .modal__content {
+    max-width: 600px;
+}
+
+.modal--full .modal__content {
+    max-width: 90vw;
+    max-height: 90vh;
+}
+
+/* Типы модалок */
+.modal--bottom {
+    align-items: flex-end;
+    padding-bottom: 0;
+}
+
+.modal--bottom .modal__content {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    margin-bottom: 0;
+    transform: translateY(100%);
+}
+
+.modal--bottom.show .modal__content {
+    transform: translateY(0);
+}
+
+/* Специальные модалки */
+.modal--prize .modal__content {
+    background: linear-gradient(135deg, var(--bg-secondary), #1a1a2e);
+    border: 2px solid var(--accent-yellow);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.modal--alert .modal__footer {
+    justify-content: center;
+}
+
+.modal--confirm .modal__footer .btn {
+    min-width: 100px;
+}
+
+/* Анимации */
+@keyframes modalSlideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes modalFadeIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal--slide .modal__content {
+    animation: modalSlideUp 0.3s ease-out;
+}
+
+.modal--fade .modal__content {
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 375px) {
+    .modal {
+        padding: var(--space-4);
+    }
+    
+    .modal__content {
+        max-width: none;
+        width: 100%;
+    }
+    
+    .modal__header,
+    .modal__body,
+    .modal__footer {
+        padding: var(--space-4);
+    }
+    
+    .modal__footer {
+        flex-direction: column;
+    }
+    
+    .modal__footer .btn {
+        width: 100%;
+    }
+}
+
+/* Overlay эффекты */
+.modal__overlay {
+    transition: var(--transition-normal);
+}
+
+.modal.show .modal__overlay {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* Scrollbar для длинного контента */
+.modal__body {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-yellow) transparent;
+}
+
+.modal__body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.modal__body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal__body::-webkit-scrollbar-thumb {
+    background: var(--accent-yellow);
+    border-radius: 2px;
+}
+</style>

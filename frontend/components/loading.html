@@ -1,0 +1,446 @@
+<!-- components/loading.html - Универсальные loading состояния -->
+<div class="loading-component" data-loading-type="spinner">
+    
+    <!-- Обычный спиннер -->
+    <div class="loading-spinner" data-show="spinner">
+        <div class="spinner"></div>
+        <p class="loading-text text-secondary mt-3" data-text="text">Загрузка...</p>
+    </div>
+
+    <!-- Скелетон для списков -->
+    <div class="loading-skeleton" data-show="skeleton">
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+    </div>
+
+    <!-- Загрузка кейса -->
+    <div class="loading-case" data-show="case">
+        <div class="case-spinner">
+            <div class="case-box">
+                <div class="case-lid"></div>
+                <div class="case-body"></div>
+            </div>
+        </div>
+        <p class="loading-text text-center text-secondary mt-4" data-text="text">Открываем кейс...</p>
+    </div>
+
+    <!-- Загрузка платежа -->
+    <div class="loading-payment" data-show="payment">
+        <div class="payment-spinner">
+            <div class="payment-icon">
+                <img data-img="payment_icon" src="/assets/icons/star_icon.png" alt="" class="w-8 h-8">
+            </div>
+            <div class="payment-waves">
+                <div class="wave wave-1"></div>
+                <div class="wave wave-2"></div>
+                <div class="wave wave-3"></div>
+            </div>
+        </div>
+        <p class="loading-text text-center text-secondary mt-4" data-text="text">Обработка платежа...</p>
+    </div>
+
+    <!-- Загрузка рулетки -->
+    <div class="loading-roulette" data-show="roulette">
+        <div class="roulette-spinner">
+            <div class="roulette-wheel">
+                <div class="wheel-segment"></div>
+                <div class="wheel-segment"></div>
+                <div class="wheel-segment"></div>
+                <div class="wheel-segment"></div>
+                <div class="wheel-segment"></div>
+                <div class="wheel-segment"></div>
+            </div>
+            <div class="roulette-pointer"></div>
+        </div>
+        <p class="loading-text text-center text-secondary mt-4" data-text="text">Определяем победителя...</p>
+    </div>
+
+    <!-- Точки загрузки -->
+    <div class="loading-dots" data-show="dots">
+        <div class="dots-container">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <p class="loading-text text-center text-secondary mt-3" data-text="text">Загрузка</p>
+    </div>
+
+    <!-- Прогресс бар -->
+    <div class="loading-progress" data-show="progress">
+        <div class="progress-bar-container">
+            <div class="progress-bar" data-progress="0"></div>
+        </div>
+        <p class="loading-text text-center text-secondary mt-3">
+            <span data-text="text">Загрузка</span>
+            <span class="progress-percent" data-text="progress">0%</span>
+        </p>
+    </div>
+</div>
+
+<style>
+.loading-component {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8);
+    min-height: 120px;
+}
+
+/* Базовый спиннер */
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 215, 0, 0.3);
+    border-top-color: var(--accent-yellow);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.spinner--sm {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.spinner--lg {
+    width: 60px;
+    height: 60px;
+    border-width: 4px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Скелетон загрузка */
+.loading-skeleton {
+    width: 100%;
+    max-width: 300px;
+}
+
+.skeleton-item {
+    height: 60px;
+    background: linear-gradient(90deg, 
+        rgba(255, 255, 255, 0.1) 0%, 
+        rgba(255, 255, 255, 0.2) 50%, 
+        rgba(255, 255, 255, 0.1) 100%
+    );
+    background-size: 200% 100%;
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-3);
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-item:last-child {
+    margin-bottom: 0;
+}
+
+@keyframes skeletonShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Загрузка кейса */
+.loading-case {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.case-spinner {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.case-box {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: caseFloat 2s ease-in-out infinite;
+}
+
+.case-lid {
+    width: 100%;
+    height: 20px;
+    background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    position: absolute;
+    top: -10px;
+    animation: caseLidOpen 3s ease-in-out infinite;
+}
+
+.case-body {
+    width: 100%;
+    height: 50px;
+    background: linear-gradient(135deg, #333, #555);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    border: 2px solid var(--accent-yellow);
+}
+
+@keyframes caseFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes caseLidOpen {
+    0%, 100% { transform: rotateX(0deg); }
+    50% { transform: rotateX(-20deg); }
+}
+
+/* Загрузка платежа */
+.loading-payment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.payment-spinner {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.payment-icon {
+    position: relative;
+    z-index: 2;
+    animation: paymentPulse 2s ease-in-out infinite;
+}
+
+.payment-waves {
+    position: absolute;
+    inset: 0;
+}
+
+.wave {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent-yellow);
+    border-radius: 50%;
+    opacity: 0;
+    animation: waveExpand 2s ease-out infinite;
+}
+
+.wave-1 { animation-delay: 0s; }
+.wave-2 { animation-delay: 0.5s; }
+.wave-3 { animation-delay: 1s; }
+
+@keyframes paymentPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes waveExpand {
+    0% {
+        transform: scale(0.1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+/* Загрузка рулетки */
+.loading-roulette {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.roulette-spinner {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.roulette-wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    position: relative;
+    animation: rouletteRotate 2s linear infinite;
+    overflow: hidden;
+}
+
+.wheel-segment {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    transform-origin: 100% 100%;
+}
+
+.wheel-segment:nth-child(1) {
+    background: var(--accent-yellow);
+    transform: rotate(0deg);
+}
+
+.wheel-segment:nth-child(2) {
+    background: var(--accent-orange);
+    transform: rotate(60deg);
+}
+
+.wheel-segment:nth-child(3) {
+    background: var(--accent-yellow);
+    transform: rotate(120deg);
+}
+
+.wheel-segment:nth-child(4) {
+    background: var(--accent-orange);
+    transform: rotate(180deg);
+}
+
+.wheel-segment:nth-child(5) {
+    background: var(--accent-yellow);
+    transform: rotate(240deg);
+}
+
+.wheel-segment:nth-child(6) {
+    background: var(--accent-orange);
+    transform: rotate(300deg);
+}
+
+.roulette-pointer {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 15px solid var(--text-primary);
+    z-index: 2;
+}
+
+@keyframes rouletteRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Точки загрузки */
+.loading-dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dots-container {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    background: var(--accent-yellow);
+    border-radius: 50%;
+    animation: dotBounce 1.4s ease-in-out infinite both;
+}
+
+.dot:nth-child(1) { animation-delay: -0.32s; }
+.dot:nth-child(2) { animation-delay: -0.16s; }
+.dot:nth-child(3) { animation-delay: 0s; }
+
+@keyframes dotBounce {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Прогресс бар */
+.loading-progress {
+    width: 100%;
+    max-width: 300px;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-yellow), var(--accent-orange));
+    border-radius: var(--radius-full);
+    transition: width 0.3s ease;
+    position: relative;
+}
+
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.4), 
+        transparent
+    );
+    animation: progressShine 2s ease-in-out infinite;
+}
+
+@keyframes progressShine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* Текст загрузки */
+.loading-text {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    margin: 0;
+}
+
+/* Размеры компонента */
+.loading-component--sm {
+    padding: var(--space-4);
+    min-height: 80px;
+}
+
+.loading-component--lg {
+    padding: var(--space-10);
+    min-height: 200px;
+}
+
+/* Responsive */
+@media (max-width: 375px) {
+    .loading-component {
+        padding: var(--space-6);
+    }
+    
+    .case-spinner,
+    .payment-spinner,
+    .roulette-spinner {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .loading-text {
+        font-size: var(--font-size-xs);
+    }
+}
+</style>

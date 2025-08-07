@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CrazyGift - Case Opening</title>
+    
+    <!-- Telegram WebApp -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/styles/base/variables.css">
+    <link rel="stylesheet" href="/styles/utilities/utilities.css">
+    <link rel="stylesheet" href="/styles/components/components.css">
+    
+    <!-- Telegram WebApp compatibility -->
+    <script src="/js/core/telegram-webapp-init.js"></script>
+</head>
+<body class="bg-primary text-primary min-h-screen">
+    <!-- Header Component -->
+    <div id="header-container"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" style="margin-top: var(--header-height); padding-bottom: calc(var(--nav-height) + 20px);">
+        <!-- Case Header -->
+        <section class="case-header text-center mb-6">
+            <h1 class="text-2xl font-bold text-yellow mb-2" id="case-title">
+                Telegram Case #1
+            </h1>
+            <p class="text-secondary" id="case-description">
+                Откройте кейс и получите уникальные подарки
+            </p>
+        </section>
+
+        <!-- Roulette Section -->
+        <section class="roulette-section mb-6">
+            <div class="roulette-container relative overflow-hidden rounded-lg" style="height: 200px; width: 100vw; margin-left: calc(-50vw + 50%);">
+                <!-- Указатель -->
+                <div class="roulette-pointer absolute top-0 left-1/2 transform -translate-x-1/2 z-20 pointer-events-none w-1/3 h-full">
+                    <div class="pointer-line relative w-full h-full">
+                        <div class="absolute top-0 left-0 right-0 h-0.5 bg-yellow"></div>
+                        <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow"></div>
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-3 border-l-transparent border-r-transparent border-t-yellow"></div>
+                        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-b-3 border-l-transparent border-r-transparent border-b-yellow" style="bottom: -10px;"></div>
+                    </div>
+                </div>
+
+                <!-- Рулетка -->
+                <div class="roulette-line flex items-center h-full transition-transform duration-3000 ease-out" id="roulette-line" style="padding: 0 100px; transform: translateX(-200px);">
+                    <!-- Элементы рулетки будут добавлены динамически -->
+                </div>
+
+                <!-- Градиент справа -->
+                <div class="absolute top-0 right-0 w-20 h-full bg-gradient-to-l from-black/90 to-transparent z-15 pointer-events-none"></div>
+            </div>
+        </section>
+
+        <!-- Open Button -->
+        <div class="open-button-container mb-6 px-4">
+            <button class="btn btn--primary btn--full btn--lg" id="open-button" onclick="CasePage.openCase()">
+                <span id="open-button-text">Открыть кейс</span>
+                <div class="loading hidden ml-2" id="open-button-loading"></div>
+            </button>
+        </div>
+
+        <!-- Case Contents -->
+        <section class="case-contents">
+            <h3 class="text-lg font-semibold mb-4">Содержимое кейса</h3>
+            
+            <!-- Loading -->
+            <div id="contents-loading" class="hidden">
+                <div id="contents-loading-container"></div>
+            </div>
+            
+            <!-- Contents Grid -->
+            <div id="contents-grid" class="grid-3 gap-3">
+                <!-- Содержимое будет загружено динамически -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Navigation Component -->
+    <div id="navigation-container"></div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/core/eventBus.js"></script>
+    <script src="/js/core/state.js"></script>
+    <script src="/js/core/api.js"></script>
+    <script src="/js/core/componentLoader.js"></script>
+    <script src="/js/services/gameService.js"></script>
+    <script src="/js/services/paymentService.js"></script>
+
+    <!-- Page Script -->
+    <script>
+        class CasePageController {
+            constructor() {
+                this.caseId = null;
+                this.caseData = null;
+                this.isSpinning = false;
+                this.rouletteItems = [];
+                this.init();
+            }
+
+            async init() {
+                console.log('🎰 Инициализация страницы кейса');
+
+                try {
+                    // Получаем ID кейса из URL
+                    this.caseId = this.getCaseIdFromUrl();
+                    if (!this.caseId) {
+                        throw new Error('ID кейса не найден');
+                    }
+
+                    // Загружаем компоненты
+                    await this.loadComponents();
+                    
+                    // Настраиваем события
+                    this.setupEventListeners();
+                    
+                    // Загружаем данные кейса
+                    await this.loadCaseData();
+
+                } catch (error) {
+                    console.error('Ошибка инициализации страницы кейса:', error);
+                    this.showError(error.message);
+                }
+            }
+
+            getCaseIdFromUrl() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('id');
+            }
+
+            async loadComponents() {
+                // Header с кнопкой назад
+                await ComponentLoader.render('header', '#header-container', {
+                    logo_src: '/assets/icons/triangle_icon.png',
+                    balance: State.getBalance(),
+                    show_title: false
+                });
+
+                // Navigation
+                await ComponentLoader.render('navigation', '#navigation-container');
+                this.setActiveNavigation('main');
+            }
+
+            setupEventListeners() {
+                EventBus.on('component:action:navigate_back', () => {
+                    window.location.href = '/index.html';
+                });
+
+                EventBus.on('component:action:open_balance', () => {
+                    window.location.href = '/balance.html';
+                });
+
+                EventBus.on(EventBus.EVENTS.BALANCE_UPDATED, (data) => {
+                    this.updateBalance(data.balance);
+                });
+
+                EventBus.on(EventBus.EVENTS.CASE_OPENED, (data) => {
+                    if (data.status === 'success') {
+                        this.onCaseOpened(data.result);
+                    } else if (data.status === 'error') {
+                        this.onCaseError(data.error);
+                    }
+                });
+            }
+
+            async loadCaseData() {
+                try {
+                    this.showContentsLoading(true);
+                    
+                    // Загружаем данные кейса
+                    this.caseData = await GameService.getCaseDetails(this.caseId);
+                    
+                    // Обновляем UI
+                    this.updateCaseInfo();
+                    await this.generateRouletteItems();
+                    await this.renderCaseContents();
+                    
+                } catch (error) {
+                    console.error('Ошибка загрузки кейса:', error);
+                    this.showError('Не удалось загрузить кейс');
+                } finally {
+                    this.showContentsLoading(false);
+                }
+            }
+
+            updateCaseInfo() {
+                document.getElementById('case-title').textContent = this.caseData.case.name;
+                document.getElementById('case-description').textContent = 
+                    this.caseData.case.description || 'Откройте кейс и получите уникальные подарки';
+            }
+
+            async generateRouletteItems() {
+                const rouletteLine = document.getElementById('roulette-line');
+                rouletteLine.innerHTML = '';
+                
+                this.rouletteItems = [];
+                
+                // Генерируем последовательность из 50 элементов
+                for (let i = 0; i < 50; i++) {
+                    const randomItem = this.selectRandomItem(this.caseData.items);
+                    
+                    const itemElement = document.createElement('div');
+                    itemElement.className = `roulette-item flex-shrink-0 w-32 h-32 mx-2 bg-secondary rounded-lg flex flex-col items-center justify-center relative border border-white/10`;
+                    
+                    // Добавляем класс редкости
+                    itemElement.classList.add(`roulette-item--${randomItem.rarity}`);
+                    
+                    itemElement.innerHTML = `
+                        <img src="${randomItem.image_url}" alt="${randomItem.name}" class="w-20 h-20 object-contain mb-2">
+                        <div class="absolute top-2 left-2 flex items-center gap-1 bg-black/60 rounded px-1 py-0.5">
+                            <img src="/assets/icons/ton_icon.png" alt="TON" class="w-3 h-3">
+                            <span class="text-xs font-medium text-white">${randomItem.base_value}</span>
+                        </div>
+                        <div class="absolute bottom-2 left-2 flex items-center gap-1 bg-black/60 rounded px-1 py-0.5">
+                            <img src="/assets/icons/star_icon.png" alt="Stars" class="w-3 h-3">
+                            <span class="text-xs font-medium text-white">${randomItem.base_value * 100}</span>
+                        </div>
+                    `;
+                    
+                    this.rouletteItems.push(randomItem);
+                    rouletteLine.appendChild(itemElement);
+                }
+            }
+
+            selectRandomItem(items) {
+                const totalWeight = items.reduce((sum, item) => sum + (item.weight || 1), 0);
+                let random = Math.random() * totalWeight;
+
+                for (const item of items) {
+                    random -= (item.weight || 1);
+                    if (random <= 0) {
+                        return item;
+                    }
+                }
+
+                return items[0]; // Fallback
+            }
+
+            async renderCaseContents() {
+                const container = document.getElementById('contents-grid');
+                container.innerHTML = '';
+
+                for (const item of this.caseData.items) {
+                    const itemElement = await ComponentLoader.create('inventory-item', {
+                        image: item.image_url,
+                        name: item.name,
+                        rarity: item.rarity,
+                        ton_value: item.base_value,
+                        stars_value: (item.base_value * 100).toLocaleString(),
+                        show_status: false
+                    });
+
+                    itemElement.classList.remove('cursor-pointer');
+                    itemElement.onclick = null;
+                    
+                    container.appendChild(itemElement);
+                }
+            }
+
+            async openCase() {
+                if (this.isSpinning) return;
+
+                try {
+                    // Проверяем баланс
+                    const balance = State.getBalance();
+                    if (balance < this.caseData.case.price) {
+                        await this.showBalanceModal();
+                        return;
+                    }
+
+                    // Начинаем процесс открытия
+                    this.isSpinning = true;
+                    this.updateOpenButton(true);
+
+                    // Списываем баланс локально (для UI)
+                    State.updateBalance(-this.caseData.case.price);
+                    this.updateBalance(State.getBalance());
+
+                    // Отправляем запрос на сервер
+                    const result = await GameService.openCase(this.caseId, 'balance');
+                    
+                    // Запускаем анимацию рулетки
+                    await this.spinRoulette(result.won_item);
+
+                } catch (error) {
+                    console.error('Ошибка открытия кейса:', error);
+                    this.onCaseError(error.message);
+                }
+            }
+
+            async spinRoulette(winningItem) {
+                const rouletteLine = document.getElementById('roulette-line');
+                
+                // Находим выигрышный элемент в рулетке
+                const winningIndex = this.findWinningIndex(winningItem);
+                
+                // Вычисляем финальное смещение
+                const containerWidth = document.querySelector('.roulette-container').offsetWidth;
+                const itemWidth = 140; // 32 * 4 (w-32) + margin
+                const targetOffset = (winningIndex * itemWidth) - (containerWidth / 2) + (itemWidth / 2) + 200;
+                
+                // Добавляем случайное смещение
+                const randomOffset = Math.random() * 40 - 20;
+                const finalOffset = targetOffset + randomOffset;
+
+                // Применяем анимацию
+                rouletteLine.style.transform = `translateX(-${finalOffset}px)`;
+                rouletteLine.classList.add('spinning');
+
+                // Ждем окончания анимации
+                await new Promise(resolve => setTimeout(resolve, 3000));
+
+                // Подсвечиваем выигрышный элемент
+                const winningElement = rouletteLine.children[winningIndex];
+                if (winningElement) {
+                    winningElement.classList.add('winner-glow');
+                }
+
+                // Ждем немного и показываем результат
+                setTimeout(() => {
+                    this.showPrizeModal(winningItem);
+                }, 1000);
+            }
+
+            findWinningIndex(winningItem) {
+                // Ищем подходящий элемент в середине рулетки
+                const startIndex = Math.floor(this.rouletteItems.length * 0.4);
+                const endIndex = Math.floor(this.rouletteItems.length * 0.6);
+
+                for (let i = startIndex; i < endIndex; i++) {
+                    const item = this.rouletteItems[i];
+                    if (item.id === winningItem.id) {
+                        return i;
+                    }
+                }
+
+                // Если не найден, возвращаем средний индекс
+                return Math.floor(this.rouletteItems.length / 2);
+            }
+
+            async showPrizeModal(item) {
+                const modal = await ComponentLoader.create('modal', {
+                    title: this.caseData.case.name,
+                    content: 'Поздравляем с выигрышем!',
+                    show_header: true,
+                    show_footer: true,
+                    confirm_text: 'Продать',
+                    cancel_text: 'Оставить',
+                    show_confirm_btn: true,
+                    show_cancel_btn: true
+                });
+
+                // Добавляем кастомный контент
+                const modalBody = modal.querySelector('.modal__body');
+                modalBody.innerHTML = `
+                    <div class="text-center">
+                        <div class="mb-4">
+                            <div class="text-lg font-semibold text-yellow mb-2">Поздравляем!</div>
+                            <div class="text-secondary">Вы выиграли:</div>
+                        </div>
+                        
+                        <div class="prize-display mb-6">
+                            <div class="relative w-40 h-40 mx-auto mb-4 bg-card rounded-xl flex items-center justify-center">
+                                <img src="${item.image_url}" alt="${item.name}" class="w-32 h-32 object-contain">
+                                <div class="absolute bottom-2 left-2 right-2 flex justify-between">
+                                    <div class="flex items-center gap-1 bg-black/60 rounded px-2 py-1">
+                                        <img src="/assets/icons/ton_icon.png" alt="TON" class="w-3 h-3">
+                                        <span class="text-xs font-medium text-white">${item.value}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 bg-black/60 rounded px-2 py-1">
+                                        <img src="/assets/icons/star_icon.png" alt="Stars" class="w-3 h-3">
+                                        <span class="text-xs font-medium text-white">${(item.value * 100).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h3 class="text-xl font-bold text-primary mb-2">${item.name}</h3>
+                            <div class="inline-block px-4 py-2 bg-${item.rarity}/20 border border-${item.rarity}/50 rounded-full">
+                                <span class="text-sm font-medium text-${item.rarity}">${this.getRarityText(item.rarity)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Обработчики кнопок
+                modal.querySelector('[data-action="confirm"]').onclick = async () => {
+                    await this.sellPrize(item);
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="cancel"]').onclick = () => {
+                    this.keepPrize(item);
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.keepPrize(item);
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show', 'modal--prize');
+            }
+
+            async sellPrize(item) {
+                try {
+                    // Симулируем продажу
+                    const stars = item.value * 100;
+                    State.updateBalance(stars);
+                    this.updateBalance(State.getBalance());
+                    
+                    this.showNotification(`${item.name} продан за ${stars.toLocaleString()} звёзд!`, 'success');
+                } catch (error) {
+                    console.error('Ошибка продажи:', error);
+                    this.showNotification('Ошибка продажи предмета', 'error');
+                }
+            }
+
+            keepPrize(item) {
+                // Добавляем в инвентарь
+                State.addToInventory({
+                    id: Date.now(),
+                    item: item,
+                    current_value: item.value,
+                    acquired_at: new Date().toISOString(),
+                    acquired_from: 'case_opening'
+                });
+
+                this.showNotification(`${item.name} добавлен в инвентарь!`, 'success');
+            }
+
+            getRarityText(rarity) {
+                const rarityMap = {
+                    'common': 'Обычный',
+                    'rare': 'Редкий', 
+                    'epic': 'Эпический',
+                    'legendary': 'Легендарный',
+                    'mythic': 'Мифический'
+                };
+                return rarityMap[rarity] || 'Неизвестный';
+            }
+
+            async showBalanceModal() {
+                const modal = await ComponentLoader.create('modal', {
+                    title: 'Недостаточно средств',
+                    content: `Для открытия этого кейса требуется ${this.caseData.case.price} звёзд. Пополните баланс и попробуйте снова.`,
+                    show_header: true,
+                    show_footer: true,
+                    confirm_text: 'Пополнить',
+                    cancel_text: 'Отмена',
+                    show_confirm_btn: true,
+                    show_cancel_btn: true
+                });
+
+                modal.querySelector('[data-action="confirm"]').onclick = () => {
+                    window.location.href = '/balance.html';
+                };
+                
+                modal.querySelector('[data-action="cancel"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                modal.querySelector('[data-action="close_modal"]').onclick = () => {
+                    this.closeModal(modal);
+                };
+
+                document.getElementById('modals-container').appendChild(modal);
+                modal.classList.add('show');
+            }
+
+            closeModal(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 300);
+            }
+
+            updateOpenButton(isLoading) {
+                const button = document.getElementById('open-button');
+                const text = document.getElementById('open-button-text');
+                const loading = document.getElementById('open-button-loading');
+
+                if (isLoading) {
+                    button.disabled = true;
+                    text.textContent = 'Открываем...';
+                    loading.classList.remove('hidden');
+                } else {
+                    button.disabled = false;
+                    text.textContent = 'Открыть кейс';
+                    loading.classList.add('hidden');
+                    this.isSpinning = false;
+                }
+            }
+
+            showContentsLoading(show) {
+                const loading = document.getElementById('contents-loading');
+                const grid = document.getElementById('contents-grid');
+                
+                if (show) {
+                    ComponentLoader.render('loading', '#contents-loading-container', {
+                        text: 'Загружаем содержимое...',
+                        show_skeleton: true
+                    });
+                    loading.classList.remove('hidden');
+                    grid.classList.add('hidden');
+                } else {
+                    loading.classList.add('hidden');
+                    grid.classList.remove('hidden');
+                }
+            }
+
+            updateBalance(newBalance) {
+                const balanceElement = document.querySelector('.balance-widget__amount');
+                if (balanceElement) {
+                    balanceElement.textContent = newBalance;
+                }
+            }
+
+            setActiveNavigation(page) {
+                const navItems = document.querySelectorAll('.navigation__item');
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.page === page) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+
+            onCaseOpened(result) {
+                // Результат уже обработан в openCase
+                console.log('Кейс успешно открыт:', result);
+            }
+
+            onCaseError(error) {
+                this.updateOpenButton(false);
+                this.showNotification(error, 'error');
+                
+                // Возвращаем баланс если был списан
+                State.updateBalance(this.caseData.case.price);
+                this.updateBalance(State.getBalance());
+            }
+
+            showNotification(message, type = 'info') {
+                EventBus.emit('notification:show', { message, type });
+            }
+
+            showError(message) {
+                console.error('Case page error:', message);
+                this.showNotification(message, 'error');
+                
+                // Возвращаемся на главную через 3 секунды
+                setTimeout(() => {
+                    window.location.href = '/index.html';
+                }, 3000);
+            }
+        }
+
+        // Инициализируем страницу
+        const CasePage = new CasePageController();
+        window.CasePage = CasePage;
+    </script>
+
+    <style>
+        /* Стили рулетки */
+        .roulette-item {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all var(--transition-normal);
+        }
+
+        .roulette-item--common {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .roulette-item--rare {
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .roulette-item--epic {
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .roulette-item--legendary {
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .roulette-item--mythic {
+            border-color: rgba(239, 68, 68, 0.4);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .spinning {
+            transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+        }
+
+        .winner-glow {
+            animation: winnerGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes winnerGlow {
+            0%, 100% { 
+                box-shadow: 0 0 20px currentColor;
+            }
+            50% { 
+                box-shadow: 0 0 40px currentColor, 0 0 60px currentColor;
+            }
+        }
+
+        /* Pointer стили */
+        .pointer-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-yellow);
+        }
+
+        .pointer-line::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-yellow);
+        }
+
+        /* Prize modal стили */
+        .modal--prize .modal__content {
+            background: linear-gradient(135deg, var(--bg-secondary), #1a1a2e);
+            border: 2px solid var(--accent-yellow);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .prize-display {
+            animation: prizeAppear 0.8s ease-out;
+        }
+
+        @keyframes prizeAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 375px) {
+            .roulette-item {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .prize-display img {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!-- components/inventory-item.html - Элемент инвентаря пользователя -->
+<div class="inventory-item relative bg-card rounded-lg transition cursor-pointer" 
+     data-inventory-id="" 
+     data-rarity="" 
+     data-action="select_item">
+     
+    <!-- Значение предмета -->
+    <div class="inventory-item__value absolute top-2 left-2 z-10">
+        <div class="flex items-center gap-1 bg-black/60 backdrop-blur-sm rounded-lg px-2 py-1">
+            <img 
+                src="/assets/icons/ton_icon.png" 
+                alt="TON" 
+                class="w-3 h-3"
+            >
+            <span class="text-xs font-medium text-white" data-text="ton_value">2.67</span>
+        </div>
+    </div>
+
+    <!-- Статус предмета -->
+    <div class="inventory-item__status absolute top-2 right-2 z-10" data-show="status">
+        <div class="inventory-item__status-badge">
+            <!-- Продан -->
+            <div class="status-badge status-badge--sold hidden" data-show="is_sold">
+                <span class="text-xs">Продан</span>
+            </div>
+            
+            <!-- На выводе -->
+            <div class="status-badge status-badge--withdrawn hidden" data-show="is_withdrawn">
+                <span class="text-xs">Вывод</span>
+            </div>
+            
+            <!-- Апгрейднут -->
+            <div class="status-badge status-badge--upgraded hidden" data-show="is_upgraded">
+                <span class="text-xs">+<span data-text="upgrade_level">1</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Изображение предмета -->
+    <div class="inventory-item__image flex items-center justify-center p-4 h-32">
+        <img 
+            data-img="image" 
+            src="/assets/gifts/gift1.png" 
+            alt="" 
+            class="inventory-item__img max-w-full max-h-full object-contain transition"
+        >
+    </div>
+
+    <!-- Информация о предмете -->
+    <div class="inventory-item__info p-3 pt-0">
+        <!-- Название -->
+        <h4 class="inventory-item__name text-sm font-medium text-primary mb-1 line-clamp-1" data-text="name">
+            Telegram Sticker
+        </h4>
+        
+        <!-- Редкость -->
+        <div class="inventory-item__rarity text-xs mb-2" data-text="rarity">
+            Обычный
+        </div>
+        
+        <!-- Цена в звёздах -->
+        <div class="inventory-item__price flex items-center justify-between">
+            <div class="flex items-center gap-1">
+                <img 
+                    src="/assets/icons/star_icon.png" 
+                    alt="Stars" 
+                    class="w-3 h-3"
+                >
+                <span class="text-sm font-medium text-yellow" data-text="stars_value">2670</span>
+            </div>
+            
+            <!-- Дата получения -->
+            <div class="text-xs text-muted" data-text="acquired_date">
+                2д назад
+            </div>
+        </div>
+    </div>
+
+    <!-- Эффект редкости -->
+    <div class="inventory-item__glow absolute inset-0 rounded-lg opacity-0 transition pointer-events-none"></div>
+    
+    <!-- Overlay для выбора -->
+    <div class="inventory-item__selection absolute inset-0 bg-yellow/20 border-2 border-yellow rounded-lg opacity-0 transition pointer-events-none">
+        <div class="absolute top-2 right-2 w-5 h-5 bg-yellow rounded-full flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-black">
+                <path d="M20 6L9 17l-5-5"/>
+            </svg>
+        </div>
+    </div>
+    
+    <!-- Loading состояние -->
+    <div class="inventory-item__loading absolute inset-0 bg-black/80 flex items-center justify-center rounded-lg opacity-0 transition pointer-events-none">
+        <div class="loading"></div>
+    </div>
+</div>
+
+<style>
+.inventory-item {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transform-origin: center;
+    transition: all var(--transition-normal);
+}
+
+.inventory-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.inventory-item:hover .inventory-item__img {
+    transform: scale(1.05);
+}
+
+.inventory-item:hover .inventory-item__glow {
+    opacity: 1;
+}
+
+.inventory-item:active {
+    transform: scale(0.98);
+}
+
+/* Состояния выбора */
+.inventory-item--selected .inventory-item__selection {
+    opacity: 1;
+}
+
+.inventory-item--loading .inventory-item__loading {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* Редкости предметов */
+.inventory-item[data-rarity="common"] {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.inventory-item[data-rarity="common"] .inventory-item__rarity {
+    color: var(--text-secondary);
+}
+
+.inventory-item[data-rarity="rare"] {
+    border-color: rgba(59, 130, 246, 0.4);
+}
+
+.inventory-item[data-rarity="rare"] .inventory-item__glow {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+}
+
+.inventory-item[data-rarity="rare"] .inventory-item__rarity {
+    color: #3b82f6;
+}
+
+.inventory-item[data-rarity="epic"] {
+    border-color: rgba(139, 92, 246, 0.4);
+}
+
+.inventory-item[data-rarity="epic"] .inventory-item__glow {
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.3), transparent);
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+}
+
+.inventory-item[data-rarity="epic"] .inventory-item__rarity {
+    color: #8b5cf6;
+}
+
+.inventory-item[data-rarity="legendary"] {
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+.inventory-item[data-rarity="legendary"] .inventory-item__glow {
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.3), transparent);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+.inventory-item[data-rarity="legendary"] .inventory-item__rarity {
+    color: #f59e0b;
+}
+
+.inventory-item[data-rarity="mythic"] {
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.inventory-item[data-rarity="mythic"] .inventory-item__glow {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.3), transparent);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+}
+
+.inventory-item[data-rarity="mythic"] .inventory-item__rarity {
+    color: #ef4444;
+}
+
+/* Статусы предметов */
+.status-badge {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.status-badge--sold {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.status-badge--withdrawn {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-badge--upgraded {
+    background: rgba(0, 255, 135, 0.2);
+    color: var(--accent-green);
+    border: 1px solid rgba(0, 255, 135, 0.3);
+}
+
+/* Отключенные предметы */
+.inventory-item--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.inventory-item--disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Анимация появления */
+.inventory-item {
+    animation: fadeInScale 0.4s ease-out both;
+}
+
+.inventory-item:nth-child(1) { animation-delay: 0.05s; }
+.inventory-item:nth-child(2) { animation-delay: 0.1s; }
+.inventory-item:nth-child(3) { animation-delay: 0.15s; }
+.inventory-item:nth-child(4) { animation-delay: 0.2s; }
+.inventory-item:nth-child(5) { animation-delay: 0.25s; }
+.inventory-item:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Пульсация для новых предметов */
+.inventory-item--new {
+    animation: newItemPulse 2s ease-in-out 3;
+}
+
+@keyframes newItemPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(255, 215, 0, 0);
+    }
+}
+
+/* Truncate название */
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 375px) {
+    .inventory-item {
+        padding: var(--space-3);
+    }
+    
+    .inventory-item__image {
+        height: 100px;
+        padding: var(--space-3);
+    }
+    
+    .inventory-item__info {
+        padding: var(--space-2);
+        padding-top: 0;
+    }
+    
+    .inventory-item__name {
+        font-size: var(--font-size-xs);
+    }
+    
+    .inventory-item__value {
+        top: var(--space-2);
+        left: var(--space-2);
+    }
+    
+    .inventory-item__value .flex {
+        padding: var(--space-1) var(--space-2);
+    }
+}
+
+/* Специальные эффекты для мифических предметов */
+.inventory-item[data-rarity="mythic"]::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #ef4444, #f59e0b, #ef4444);
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    animation: mythicBorder 3s linear infinite;
+}
+
+.inventory-item[data-rarity="mythic"]:hover::before {
+    opacity: 0.6;
+}
+
+@keyframes mythicBorder {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Эффект для апгрейднутых предметов */
+.inventory-item--upgraded .inventory-item__img {
+    filter: brightness(1.1) saturate(1.2);
+}
+
+.inventory-item--upgraded::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(0, 255, 135, 0.1), transparent);
+    border-radius: 50%;
+    animation: upgradeGlow 2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes upgradeGlow {
+    0%, 100% {
+        opacity: 0.3;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+</style>

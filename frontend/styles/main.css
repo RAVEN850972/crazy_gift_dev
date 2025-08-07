@@ -1,0 +1,309 @@
+/* styles/main.css - Главный файл стилей для быстрого подключения */
+
+/* === BASE STYLES === */
+@import url('./base/variables.css');
+
+/* Reset and base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: var(--font-size-base);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* === UTILITIES === */
+@import url('./utilities/utilities.css');
+
+/* === COMPONENTS === */
+@import url('./components/components.css');
+
+/* === LAYOUT === */
+.main-content {
+    padding: var(--main-padding);
+    min-height: calc(100vh - var(--header-height) - var(--nav-height));
+    position: relative;
+}
+
+/* === TELEGRAM WEBAPP STYLES === */
+body.app-ready {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+body:not(.app-ready) {
+    opacity: 0;
+}
+
+.fallback-mode {
+    /* Стили для режима браузера без Telegram */
+    --bg-primary: #1a1a1a;
+    --text-primary: #ffffff;
+}
+
+.light-theme {
+    /* Светлая тема для Telegram */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --text-primary: #000000;
+    --text-secondary: #666666;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 375px) {
+    html {
+        font-size: 14px;
+    }
+    
+    .main-content {
+        padding: var(--space-4);
+    }
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* === GLOBAL STATES === */
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.error-screen {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* === NOTIFICATIONS === */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1001;
+    padding: 15px 20px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 500;
+    max-width: 300px;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.notification--success {
+    background: linear-gradient(135deg, #00ff87, #00cc6a);
+}
+
+.notification--info {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.notification--error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.notification--warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+/* === SCROLLBARS === */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 215, 0, 0.3);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 215, 0, 0.5);
+}
+
+/* === SELECTION === */
+::selection {
+    background: rgba(255, 215, 0, 0.3);
+    color: var(--text-primary);
+}
+
+::-moz-selection {
+    background: rgba(255, 215, 0, 0.3);
+    color: var(--text-primary);
+}
+
+/* === FOCUS STYLES === */
+*:focus {
+    outline: none;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 2px;
+}
+
+/* === TELEGRAM SPECIFIC === */
+.telegram-fallback-notice {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    background: rgba(245, 158, 11, 0.9);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    z-index: 1000;
+}
+
+/* === БЕЗОПАСНЫЕ ЗОНЫ === */
+@supports (env(safe-area-inset-top)) {
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* === PERFORMANCE === */
+.will-change-transform {
+    will-change: transform;
+}
+
+.will-change-opacity {
+    will-change: opacity;
+}
+
+/* === DEBUG === */
+.debug-grid {
+    background-image: 
+        linear-gradient(rgba(255, 0, 0, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* === ACCESSIBILITY === */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8f9fa;
+        --text-primary: #000000;
+        --text-secondary: #666666;
+    }
+}
+
+/* === СОСТОЯНИЯ ПОДКЛЮЧЕНИЯ === */
+.offline {
+    filter: grayscale(50%);
+}
+
+.offline::before {
+    content: '⚠️ Нет подключения';
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ef4444;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    z-index: 1000;
+}
+
+/* === PRINT STYLES === */
+@media print {
+    * {
+        background: transparent !important;
+        color: black !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+    
+    .header,
+    .navigation,
+    .modal {
+        display: none !important;
+    }
+}
+
+/* === HIGH DPI DISPLAYS === */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Стили для retina дисплеев */
+    img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
